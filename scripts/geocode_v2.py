@@ -28,6 +28,18 @@ EXCLUDED_EMAILS = {
     "kendra.borja@exprealty.com",  # Kendra Campbell Borja LLC — sponsor only, not on #teamgogo
 }
 
+# Per-agent coordinate overrides. Keyed on primary email (lowercased). When an
+# agent lives in the same zip as a #teamgogo peer the geocoder gives them the
+# same lat/lng, which stacks their pins; agents who ask to be moved within
+# their zip get a nudged coordinate here. Set after the geocode runs, so the
+# zip still drives country/bbox validation and the pin just moves on the map.
+# Values: (lat, lng) in decimal degrees.
+COORD_OVERRIDES = {
+    # Clay, NY 13041 — moved to Horseshoe Island per agent request (2026-12-11)
+    "kristen.conley@exprealty.com": (43.1970, -76.3020),
+    "britta.nerber@exprealty.com":  (43.1985, -76.2995),
+}
+
 cache = {}
 if os.path.exists(CACHE):
     with open(CACHE) as f:
@@ -331,6 +343,12 @@ for i, row in enumerate(data_rows):
         # Falls back to a name-based slug if email is missing.
         primary_email = col(row, "Agent Primary Email").strip().lower()
         synthetic_id = primary_email or f"name:{col(row, 'Agent Name').lower()}|{city.lower()}|{state.lower()}"
+        # Per-agent coord override (see COORD_OVERRIDES at top). Zip-driven
+        # geocoding stacks agents sharing a zip; this lets individuals nudge
+        # their own pin on request without touching the sheet.
+        override = COORD_OVERRIDES.get(primary_email)
+        lat = override[0] if override else coords["lat"]
+        lng = override[1] if override else coords["lng"]
         agents.append({
             "id": synthetic_id,
             "name": col(row, "Agent Name"),
@@ -345,8 +363,8 @@ for i, row in enumerate(data_rows):
             "level": col(row, "Level"),
             "years": "",
             "influencer": "",
-            "lat": coords["lat"],
-            "lng": coords["lng"],
+            "lat": lat,
+            "lng": lng,
         })
     if i % 25 == 0:
         elapsed = int(time.time() - start)
