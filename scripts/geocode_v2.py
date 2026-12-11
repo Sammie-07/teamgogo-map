@@ -35,9 +35,9 @@ EXCLUDED_EMAILS = {
 # zip still drives country/bbox validation and the pin just moves on the map.
 # Values: (lat, lng) in decimal degrees.
 COORD_OVERRIDES = {
-    # Clay, NY 13041 — moved to Horseshoe Island per agent request (2026-12-11)
-    "kristen.conley@exprealty.com": (43.1970, -76.3020),
-    "britta.nerber@exprealty.com":  (43.1985, -76.2995),
+    # Clay, NY 13041 — moved per agent request (2026-12-11)
+    "kristen.conley@exprealty.com": (43.2075, -76.2865),  # Horseshoe Island
+    "britta.nerber@exprealty.com":  (43.1960, -76.2500),  # Oak Orchard
 }
 
 cache = {}
