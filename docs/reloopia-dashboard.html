@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reloopia build dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff; --ink:#1b1b1b; --mut:#5b5b5b; --line:#e3dfd8;
+  --co:#d94f3b; --cot:#b73e2c; --cos:#fde9e4;
+  --have:#2f7d3a; --hav:#e4f1e7;
+  --up:#8a6d00; --upb:#fff3c7;
+  --build:#b73e2c; --buildb:#fde9e4;
+  --pan:#f6f8fb; --sea:#eef4f9; --sl:#c9dbe8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+h1{font-size:clamp(32px,4.5vw,46px);font-weight:800;line-height:1.05;letter-spacing:-.02em}
+h2{font-size:26px;font-weight:800;line-height:1.1;letter-spacing:-.01em;margin-top:8px}
+h3{font-size:18px;font-weight:700}
+h4{font-size:14px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+small,.m{color:var(--mut);font-size:14px}
+.w{max-width:1280px;margin:auto;padding:clamp(28px,4vw,56px) max(18px,3vw)}
+header{border-bottom:1px solid var(--line);background:var(--pan)}
+header .w{padding-top:clamp(36px,5vw,64px);padding-bottom:clamp(28px,4vw,48px)}
+.logo{display:inline-flex;gap:10px;align-items:center;font-weight:700;font-size:14px;color:var(--mut)}
+.logo::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--co)}
+.sub{color:var(--mut);max-width:72ch;margin-top:12px;font-size:17px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;letter-spacing:.02em}
+.tag.have{background:var(--hav);color:var(--have)}
+.tag.up{background:var(--upb);color:var(--up)}
+.tag.build{background:var(--buildb);color:var(--build)}
+.tag.ask{background:#eef;color:#334}
+section{padding:clamp(32px,4vw,56px) 0;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.lede{color:var(--mut);max-width:72ch;margin-bottom:24px}
+.grid{display:grid;gap:14px}
+.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:860px){.cols-2,.cols-3,.cols-4{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#fff}
+.card h3{margin-bottom:4px}
+.card p{font-size:14px;color:var(--mut);margin-top:6px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:600;background:#fff}
+ul.clean{margin:0;padding-left:20px}
+ul.clean li{padding:4px 0}
+.diagram{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px;overflow:auto}
+.diagram svg{display:block;min-width:960px;width:100%;height:auto}
+.mock{border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px;font-size:13px}
+.mock .mocktop{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.mock .dot{width:8px;height:8px;border-radius:50%;background:var(--co);display:inline-block;margin-right:6px}
+.mock .btn{display:inline-block;padding:8px 14px;border-radius:8px;background:var(--co);color:#fff;font-weight:600;font-size:13px}
+.mock .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.mock .blur{filter:blur(4px);user-select:none;letter-spacing:1px}
+.mock .lock{background:var(--pan);border:1px dashed var(--line);border-radius:8px;padding:8px 10px;font-size:12px}
+.mock .doors{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.mock .door{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.mock .door.sel{border-color:var(--co);background:var(--cos)}
+.mock .door b{display:block}
+.mock .door small{color:var(--mut)}
+.mock .field{margin:6px 0;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fafafa;font-size:12px;color:var(--mut)}
+.mock .bar{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:6px 0}
+.mock .bar i{height:6px;border-radius:3px;background:var(--line)}
+.mock .bar i.d{background:var(--co)}
+.mock .queue-item{padding:8px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.mock .queue-item:first-of-type{border-top:0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0 20px}
+.legend span{font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);background:var(--pan)}
+.phase{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;font-size:12px;font-weight:600;color:var(--mut);background:#fff}
+.phase::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--co)}
+.note{background:var(--pan);border-left:3px solid var(--co);padding:14px 18px;border-radius:0 8px 8px 0;margin:10px 0}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:8px 20px;font-size:14px}
+.kv b{color:var(--ink)}
+.kv span{color:var(--mut)}
+code{font:13px/1.4 "SF Mono",Menlo,monospace;background:var(--pan);padding:2px 6px;border-radius:4px}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+.foot{color:var(--mut);font-size:13px;padding:20px 0}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="w">
+    <span class="logo">Reloopia build dashboard</span>
+    <h1 style="margin-top:14px">The referral gate on top of the #teamgogo map.</h1>
+    <p class="sub">Neutral brand (working name: Reloopia). Founded by Gogo Bethke. Toll booth on 1,434 agents, 6 countries, 47 states. Four doors, one firewall: no signed referral, no contact info. Phase 2 adds a ListHub/IDX listings layer. Phase 3 opens a lender door.</p>
+    <div class="row" style="margin-top:18px">
+      <span class="phase">Phase 1 &middot; Referral gate</span>
+      <span class="phase" style="opacity:.5">Phase 2 &middot; Listings layer</span>
+      <span class="phase" style="opacity:.3">Phase 3 &middot; Lender leads</span>
+    </div>
+  </div>
+</header>
+
+<main class="w">
+
+<!-- 1. ARCHITECTURE DIAGRAM -->
+<section>
+<h4>01 &middot; Architecture</h4>
+<h2>What we are building, in one picture.</h2>
+<p class="lede">Boxes with a solid coral left bar are new. Thin boxes already exist. Dashed boxes are external systems we talk to but don't own.</p>
+
+<div class="legend">
+  <span><span class="tag have">HAVE</span> already running</span>
+  <span><span class="tag up">UPGRADE</span> exists, needs changes</span>
+  <span><span class="tag build">BUILD</span> new work</span>
+  <span><span class="tag ask">DECIDE</span> blocker question</span>
+</div>
+
+<div class="diagram">
+<svg viewBox="0 0 1180 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Reloopia architecture diagram">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1b1b1b"/>
+    </marker>
+    <marker id="arrmut" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/>
+    </marker>
+  </defs>
+
+  <!-- Column headers -->
+  <g font-family="Inter,system-ui" font-size="12" font-weight="700" fill="#5b5b5b" text-anchor="middle">
+    <text x="130" y="30">USERS</text>
+    <text x="430" y="30">RELOOPIA FRONTEND</text>
+    <text x="760" y="30">RELOOPIA BACKEND</text>
+    <text x="1060" y="30">EXTERNAL SYSTEMS</text>
+  </g>
+
+  <!-- Column dividers -->
+  <g stroke="#e3dfd8" stroke-dasharray="4 4">
+    <line x1="260" y1="45" x2="260" y2="730"/>
+    <line x1="600" y1="45" x2="600" y2="730"/>
+    <line x1="920" y1="45" x2="920" y2="730"/>
+  </g>
+
+  <!-- USERS column -->
+  <g font-family="Inter,system-ui" font-size="13">
+    <!-- Buyer/Seller -->
+    <rect x="30" y="60" width="200" height="56" rx="10" fill="#fff" stroke="#e3dfd8"/>
+    <text x="48" y="82" font-weight="700">Buyer / Seller</text>
+    <text x="48" y="100" fill="#5b5b5b" font-size="12">Door 1 &middot; 25% to Gogo</text>
+
+    <!-- eXp agent -->
+    <rect x="30" y="140" width="200" height="56" rx="10" fill="#fff" stroke="#e3dfd8"/>
+    <text x="48" y="162" font-weight="700">eXp agent (other team)</text>
+    <text x="48" y="180" fill="#5b5b5b" font-size="12">Door 2 &middot; no Gogo cut</text>
+
+    <!-- Outside agent -->
+    <rect x="30" y="220" width="200" height="56" rx="10" fill="#fff" stroke="#e3dfd8"/>
+    <text x="48" y="242" font-weight="700">Outside agent</text>
+    <text x="48" y="260" fill="#5b5b5b" font-size="12">Door 3 &middot; 5% platform override</text>
+
+    <!-- Lender -->
+    <rect x="30" y="300" width="200" height="56" rx="10" fill="#fff" stroke="#e3dfd8"/>
+    <text x="48" y="322" font-weight="700">Lender</text>
+    <text x="48" y="340" fill="#5b5b5b" font-size="12">Door 4 &middot; Phase 3</text>
+
+    <!-- #teamgogo agent -->
+    <rect x="30" y="400" width="200" height="56" rx="10" fill="#fff" stroke="#e3dfd8"/>
+    <text x="48" y="422" font-weight="700">#teamgogo agent</text>
+    <text x="48" y="440" fill="#5b5b5b" font-size="12">Accepts / sends / invites</text>
+
+    <!-- HQ -->
+    <rect x="30" y="480" width="200" height="56" rx="10" fill="#fff" stroke="#e3dfd8"/>
+    <text x="48" y="502" font-weight="700">HQ (Natalia / Kristy)</text>
+    <text x="48" y="520" fill="#5b5b5b" font-size="12">Nudges, copy-paste eXp</text>
+
+    <!-- Gogo -->
+    <rect x="30" y="560" width="200" height="56" rx="10" fill="#fff" stroke="#e3dfd8"/>
+    <text x="48" y="582" font-weight="700">Gogo</text>
+    <text x="48" y="600" fill="#5b5b5b" font-size="12">Marketing drives traffic</text>
+  </g>
+
+  <!-- FRONTEND column -->
+  <g font-family="Inter,system-ui" font-size="13">
+    <!-- Public map -->
+    <g>
+      <rect x="290" y="60" width="280" height="68" rx="10" fill="#fff" stroke="#e3dfd8"/>
+      <rect x="290" y="60" width="4" height="68" fill="#2f7d3a"/>
+      <text x="306" y="82" font-weight="700">Public map (reloopia.com)</text>
+      <text x="306" y="100" fill="#5b5b5b" font-size="12">Reuses map.teamgogo.team agents</text>
+      <text x="306" y="116" fill="#2f7d3a" font-size="11" font-weight="700">HAVE &middot; UPGRADE (mask contact)</text>
+    </g>
+
+    <!-- Door picker -->
+    <g>
+      <rect x="290" y="150" width="280" height="56" rx="10" fill="#fff" stroke="#e3dfd8"/>
+      <rect x="290" y="150" width="4" height="56" fill="#d94f3b"/>
+      <text x="306" y="172" font-weight="700">Door picker (4 entrances)</text>
+      <text x="306" y="190" fill="#b73e2c" font-size="11" font-weight="700">BUILD</text>
+    </g>
+
+    <!-- Gated form -->
+    <g>
+      <rect x="290" y="220" width="280" height="68" rx="10" fill="#fff" stroke="#e3dfd8"/>
+      <rect x="290" y="220" width="4" height="68" fill="#d94f3b"/>
+      <text x="306" y="242" font-weight="700">Gated form (per door)</text>
+      <text x="306" y="260" fill="#5b5b5b" font-size="12">Form IS the referral form</text>
+      <text x="306" y="276" fill="#b73e2c" font-size="11" font-weight="700">BUILD</text>
+    </g>
+
+    <!-- Agent portal -->
+    <g>
+      <rect x="290" y="310" width="280" height="68" rx="10" fill="#fff" stroke="#e3dfd8"/>
+      <rect x="290" y="310" width="4" height="68" fill="#d94f3b"/>
+      <text x="306" y="332" font-weight="700">Agent portal</text>
+      <text x="306" y="350" fill="#5b5b5b" font-size="12">Magic link &middot; accept, send, invite</text>
+      <text x="306" y="366" fill="#b73e2c" font-size="11" font-weight="700">BUILD</text>
+    </g>
+
+    <!-- HQ dashboard -->
+    <g>
+      <rect x="290" y="400" width="280" height="68" rx="10" fill="#fff" stroke="#e3dfd8"/>
+      <rect x="290" y="400" width="4" height="68" fill="#d94f3b"/>
+      <text x="306" y="422" font-weight="700">HQ dashboard (private)</text>
+      <text x="306" y="440" fill="#5b5b5b" font-size="12">Queue, signatures, copy-eXp</text>
+      <text x="306" y="456" fill="#b73e2c" font-size="11" font-weight="700">BUILD</text>
+    </g>
+
+    <!-- Listings site Phase 2 -->
+    <g opacity=".6">
+      <rect x="290" y="490" width="280" height="68" rx="10" fill="#fff" stroke="#e3dfd8" stroke-dasharray="4 3"/>
+      <rect x="290" y="490" width="4" height="68" fill="#d94f3b"/>
+      <text x="306" y="512" font-weight="700">Listings site (Phase 2)</text>
+      <text x="306" y="530" fill="#5b5b5b" font-size="12">Same map, ListHub-fed inventory</text>
+      <text x="306" y="546" fill="#b73e2c" font-size="11" font-weight="700">BUILD &middot; needs feed</text>
+    </g>
+
+    <!-- Analytics -->
+    <g>
+      <rect x="290" y="580" width="280" height="56" rx="10" fill="#fff" stroke="#e3dfd8"/>
+      <rect x="290" y="580" width="4" height="56" fill="#d94f3b"/>
+      <text x="306" y="602" font-weight="700">GA4 + Clarity (masked)</text>
+      <text x="306" y="620" fill="#b73e2c" font-size="11" font-weight="700">BUILD &middot; public pages only</text>
+    </g>
+  </g>
+
+  <!-- BACKEND column -->
+  <g font-family="Inter,system-ui" font-size="13">
+    <!-- Supabase DB -->
+    <g>
+      <rect x="630" y="60" width="260" height="130" rx="10" fill="#fff" stroke="#e3dfd8"/>
+      <rect x="630" y="60" width="4" height="130" fill="#d94f3b"/>
+      <text x="646" y="82" font-weight="700">Supabase Postgres</text>
+      <text x="646" y="100" fill="#5b5b5b" font-size="11">agents_private (phone, email)</text>
+      <text x="646" y="114" fill="#5b5b5b" font-size="11">consents, referrals, offers</text>
+      <text x="646" y="128" fill="#5b5b5b" font-size="11">signatures, events, outside_agents</text>
+      <text x="646" y="142" fill="#5b5b5b" font-size="11">invites, influence_share_ledger</text>
+      <text x="646" y="156" fill="#5b5b5b" font-size="11">listings (Phase 2)</text>
+      <text x="646" y="178" fill="#b73e2c" font-size="11" font-weight="700">BUILD</text>
+    </g>
+
+    <!-- Edge functions API -->
+    <g>
+      <rect x="630" y="210" width="260" height="68" rx="10" fill="#fff" stroke="#e3dfd8"/>
+      <rect x="630" y="210" width="4" height="68" fill="#d94f3b"/>
+      <text x="646" y="232" font-weight="700">Edge Functions (API)</text>
+      <text x="646" y="250" fill="#5b5b5b" font-size="12">/submit, /accept, /sign, /timer-tick</text>
+      <text x="646" y="266" fill="#b73e2c" font-size="11" font-weight="700">BUILD</text>
+    </g>
+
+    <!-- Magic link auth -->
+    <g>
+      <rect x="630" y="300" width="260" height="56" rx="10" fill="#fff" stroke="#e3dfd8"/>
+      <rect x="630" y="300" width="4" height="56" fill="#d94f3b"/>
+      <text x="646" y="322" font-weight="700">Magic-link auth</text>
+      <text x="646" y="340" fill="#b73e2c" font-size="11" font-weight="700">BUILD (Supabase Auth)</text>
+    </g>
+
+    <!-- Timer worker -->
+    <g>
+      <rect x="630" y="378" width="260" height="56" rx="10" fill="#fff" stroke="#e3dfd8"/>
+      <rect x="630" y="378" width="4" height="56" fill="#d94f3b"/>
+      <text x="646" y="400" font-weight="700">2h offer timer &middot; roll-over</text>
+      <text x="646" y="418" fill="#b73e2c" font-size="11" font-weight="700">BUILD (pg_cron or Vercel Schedule)</text>
+    </g>
+
+    <!-- Influence share ledger -->
+    <g>
+      <rect x="630" y="456" width="260" height="56" rx="10" fill="#fff" stroke="#e3dfd8"/>
+      <rect x="630" y="456" width="4" height="56" fill="#d94f3b"/>
+      <text x="646" y="478" font-weight="700">Influence Share engine</text>
+      <text x="646" y="496" fill="#b73e2c" font-size="11" font-weight="700">BUILD &middot; invite tracking + payouts</text>
+    </g>
+
+    <!-- Map data pipeline -->
+    <g>
+      <rect x="630" y="534" width="260" height="80" rx="10" fill="#fff" stroke="#e3dfd8"/>
+      <rect x="630" y="534" width="4" height="80" fill="#8a6d00"/>
+      <text x="646" y="556" font-weight="700">Agent data pipeline</text>
+      <text x="646" y="574" fill="#5b5b5b" font-size="12">Sheet → geocode → public JSON</text>
+      <text x="646" y="590" fill="#5b5b5b" font-size="12">+ private Supabase sync</text>
+      <text x="646" y="606" fill="#8a6d00" font-size="11" font-weight="700">UPGRADE &middot; split public/private</text>
+    </g>
+  </g>
+
+  <!-- EXTERNAL column -->
+  <g font-family="Inter,system-ui" font-size="13">
+    <!-- Google Sheet -->
+    <g>
+      <rect x="950" y="60" width="200" height="56" rx="10" fill="#fff" stroke="#e3dfd8" stroke-dasharray="4 3"/>
+      <text x="966" y="82" font-weight="700">Google Sheet</text>
+      <text x="966" y="100" fill="#2f7d3a" font-size="11" font-weight="700">HAVE &middot; Gogo's roster</text>
+    </g>
+
+    <!-- HighLevel -->
+    <g>
+      <rect x="950" y="140" width="200" height="68" rx="10" fill="#fff" stroke="#e3dfd8" stroke-dasharray="4 3"/>
+      <text x="966" y="162" font-weight="700">HighLevel (GHL)</text>
+      <text x="966" y="180" fill="#5b5b5b" font-size="12">CRM, SMS, email, e-sign</text>
+      <text x="966" y="196" fill="#2f7d3a" font-size="11" font-weight="700">HAVE &middot; wire up</text>
+    </g>
+
+    <!-- eXp GRP -->
+    <g>
+      <rect x="950" y="230" width="200" height="68" rx="10" fill="#fff" stroke="#e3dfd8" stroke-dasharray="4 3"/>
+      <text x="966" y="252" font-weight="700">eXp Global Referral</text>
+      <text x="966" y="270" fill="#5b5b5b" font-size="12">Official 4-sig agreement</text>
+      <text x="966" y="286" fill="#334" font-size="11" font-weight="700">DECIDE &middot; API? email parse?</text>
+    </g>
+
+    <!-- ManyChat -->
+    <g>
+      <rect x="950" y="320" width="200" height="56" rx="10" fill="#fff" stroke="#e3dfd8" stroke-dasharray="4 3"/>
+      <text x="966" y="342" font-weight="700">ManyChat</text>
+      <text x="966" y="360" fill="#5b5b5b" font-size="12">Deep-links from IG</text>
+    </g>
+
+    <!-- ListHub / IDX -->
+    <g opacity=".6">
+      <rect x="950" y="400" width="200" height="68" rx="10" fill="#fff" stroke="#e3dfd8" stroke-dasharray="4 3"/>
+      <text x="966" y="422" font-weight="700">ListHub / IDX</text>
+      <text x="966" y="440" fill="#5b5b5b" font-size="12">Phase 2 listings feed</text>
+      <text x="966" y="456" fill="#334" font-size="11" font-weight="700">DECIDE &middot; eXp license</text>
+    </g>
+
+    <!-- Vercel -->
+    <g>
+      <rect x="950" y="490" width="200" height="56" rx="10" fill="#fff" stroke="#e3dfd8" stroke-dasharray="4 3"/>
+      <text x="966" y="512" font-weight="700">Vercel hosting</text>
+      <text x="966" y="530" fill="#2f7d3a" font-size="11" font-weight="700">HAVE</text>
+    </g>
+
+    <!-- GitHub Action -->
+    <g>
+      <rect x="950" y="568" width="200" height="56" rx="10" fill="#fff" stroke="#e3dfd8" stroke-dasharray="4 3"/>
+      <text x="966" y="590" font-weight="700">GitHub Action :17 / :47</text>
+      <text x="966" y="608" fill="#2f7d3a" font-size="11" font-weight="700">HAVE</text>
+    </g>
+  </g>
+
+  <!-- ARROWS: users to frontend -->
+  <g stroke="#1b1b1b" stroke-width="1.5" fill="none" marker-end="url(#arr)">
+    <path d="M230,88 C 260,88 262,175 290,175"/>
+    <path d="M230,168 C 260,168 262,235 290,235"/>
+    <path d="M230,248 C 260,248 262,235 290,235"/>
+    <path d="M230,328 C 260,328 262,235 290,235"/>
+    <path d="M230,428 C 260,428 262,340 290,340"/>
+    <path d="M230,508 C 260,508 262,430 290,430"/>
+  </g>
+
+  <!-- ARROWS: frontend to backend -->
+  <g stroke="#1b1b1b" stroke-width="1.5" fill="none" marker-end="url(#arr)">
+    <path d="M570,94 C 600,94 604,125 630,125"/>
+    <path d="M570,254 C 600,254 604,244 630,244"/>
+    <path d="M570,344 C 600,344 604,328 630,328"/>
+    <path d="M570,434 C 600,434 604,244 630,244"/>
+    <path d="M570,606 C 600,606 604,572 630,572"/>
+  </g>
+
+  <!-- ARROWS: backend to external -->
+  <g stroke="#1b1b1b" stroke-width="1.5" fill="none" marker-end="url(#arr)">
+    <!-- backend API -> HighLevel -->
+    <path d="M890,244 C 920,244 924,174 950,174"/>
+    <!-- backend API -> eXp GRP -->
+    <path d="M890,244 C 920,244 924,264 950,264"/>
+    <!-- data pipeline -> sheet (read) -->
+    <path d="M890,572 C 920,572 924,88 950,88" stroke="#8a8a8a" marker-end="url(#arrmut)"/>
+    <!-- pipeline -> GH Action (triggered by) -->
+    <path d="M890,572 C 920,572 924,596 950,596" stroke="#8a8a8a" marker-end="url(#arrmut)"/>
+    <!-- pipeline -> Vercel (deploys) -->
+    <path d="M890,572 C 920,572 924,518 950,518" stroke="#8a8a8a" marker-end="url(#arrmut)"/>
+  </g>
+
+  <!-- ARROW: HighLevel -> Agent (SMS back) -->
+  <g stroke="#8a8a8a" stroke-width="1.3" fill="none" stroke-dasharray="4 3" marker-end="url(#arrmut)">
+    <path d="M950,174 C 500,174 400,428 230,428"/>
+  </g>
+
+  <!-- ARROW: ManyChat -> door picker -->
+  <g stroke="#8a8a8a" stroke-width="1.3" fill="none" stroke-dasharray="4 3" marker-end="url(#arrmut)">
+    <path d="M950,348 C 700,348 650,175 570,175"/>
+  </g>
+
+  <!-- Flow labels -->
+  <g font-family="Inter,system-ui" font-size="11" fill="#5b5b5b">
+    <text x="740" y="155">lead → offer SMS</text>
+    <text x="740" y="282">signature pulse</text>
+    <text x="740" y="60">Sheet pulled hourly</text>
+    <text x="580" y="440" fill="#8a8a8a">SMS offer to agent</text>
+    <text x="700" y="340" fill="#8a8a8a">IG deep-link</text>
+  </g>
+
+  <!-- Footer legend -->
+  <g font-family="Inter,system-ui" font-size="11" fill="#5b5b5b">
+    <text x="30" y="720">Solid coral bar = BUILD &middot; green bar = HAVE &middot; amber bar = UPGRADE</text>
+    <text x="30" y="738">Dashed boxes = external systems &middot; dashed grey arrows = back channels (SMS, IG)</text>
+  </g>
+</svg>
+</div>
+</section>
+
+
+<!-- 2. COMPONENT INVENTORY -->
+<section>
+<h4>02 &middot; Component inventory</h4>
+<h2>Every moving part, grouped and tagged.</h2>
+<p class="lede">Status = HAVE (already built), UPGRADE (exists, needs change), BUILD (new).</p>
+
+<div class="grid cols-2">
+
+<div class="card">
+<h3>Frontend &middot; public <span class="tag have" style="margin-left:6px">HAVE</span><span class="tag up" style="margin-left:4px">UPGRADE</span></h3>
+<p class="m">What the world sees on reloopia.com.</p>
+<ul class="clean">
+  <li>Leaflet + Stadia Maps base layer <span class="tag have">HAVE</span></li>
+  <li>Agent pin + card with name, city, L1/L2/L3 badge <span class="tag have">HAVE</span></li>
+  <li>Search by name/city/state/zip + "Find agents near me" <span class="tag have">HAVE</span></li>
+  <li>Country / level filters <span class="tag have">HAVE</span></li>
+  <li>Mask last name → "Jessica S." <span class="tag build">BUILD</span></li>
+  <li>Blur phone/email until unlock <span class="tag build">BUILD</span></li>
+  <li>Door picker (4 doors) + ManyChat deep-link URLs <span class="tag build">BUILD</span></li>
+  <li>Dark mode toggle <span class="tag have">HAVE</span></li>
+  <li>Attention counter per agent/listing <span class="tag build">BUILD</span></li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Frontend &middot; gated form <span class="tag build" style="margin-left:6px">BUILD</span></h3>
+<p class="m">The submission IS the referral form.</p>
+<ul class="clean">
+  <li>Door 1 (buyer/seller): name, phone, email, address, side, price, timeline, consent</li>
+  <li>Door 2 (eXp agent): your name, eXp email, client side, destination, fee %</li>
+  <li>Door 3 (outside agent): agent name, brokerage, client info, destination, fee %, recruiting opt-in</li>
+  <li>Door 4 (lender, Phase 3): lender name, company, client info, destination</li>
+  <li>Compliance consent copy (TBD with MI broker)</li>
+  <li>Success screen with 24h SLA message</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Frontend &middot; agent portal <span class="tag build" style="margin-left:6px">BUILD</span></h3>
+<p class="m">Magic-link login. One screen does everything.</p>
+<ul class="clean">
+  <li>Offer card with 2h countdown + accept/pass</li>
+  <li>My referrals list + 6-step progress bar</li>
+  <li>Private team board (pre-eXp Marketplace)</li>
+  <li>Send a referral (Door 2 initiated by agent)</li>
+  <li>Profile: opt-in toggle with 25% consent language, areas served</li>
+  <li>Preferred agents + Most introductions leaderboard</li>
+  <li>Invite link + Influence Share earnings</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Frontend &middot; HQ dashboard <span class="tag build" style="margin-left:6px">BUILD</span></h3>
+<p class="m">Natalia's cockpit.</p>
+<ul class="clean">
+  <li>Queue: Needs us / Waiting / Signing / Live / Closed</li>
+  <li>Referral detail: contact, offer, signatures, history log</li>
+  <li>"Copy details for eXp" button (fills Global Referral form)</li>
+  <li>Nudge button (SMS/email via HighLevel)</li>
+  <li>"Move to next now" (manual rollover)</li>
+  <li>Outside-agent recruiting list with follow-up status</li>
+  <li>Money in flight KPI + commission rate setting</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Backend &middot; data <span class="tag build" style="margin-left:6px">BUILD</span></h3>
+<p class="m">Supabase Postgres, all private.</p>
+<ul class="clean">
+  <li><code>agents_private</code> — phone, email, invite_code, platform_active, areas_served</li>
+  <li><code>referrals</code> — side, price, timeline, side_a, side_b, status, door</li>
+  <li><code>offers</code> — referral_id, agent_id, sent_at, expires_at, result</li>
+  <li><code>signatures</code> — referral_id, role (orig_agent / recv_agent / orig_broker / recv_broker), signed_at</li>
+  <li><code>consents</code> — who consented to what, when, from where</li>
+  <li><code>outside_agents</code> — recruiting pipeline</li>
+  <li><code>invites</code> + <code>influence_share_ledger</code> — who recruited whom, payouts</li>
+  <li><code>events</code> — immutable audit log</li>
+  <li><code>listings</code> (Phase 2)</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Backend &middot; services <span class="tag build" style="margin-left:6px">BUILD</span></h3>
+<p class="m">Supabase Edge Functions + a small cron.</p>
+<ul class="clean">
+  <li><code>POST /submit</code> — gated form → create referral + send first offer</li>
+  <li><code>POST /offers/:id/accept</code> — agent accepts → fire HighLevel agreement</li>
+  <li><code>POST /offers/:id/pass</code> — pass or timeout → next in queue</li>
+  <li><code>POST /signatures/webhook</code> — HighLevel + eXp email parse → update sigs</li>
+  <li><code>POST /referrals/:id/unlock</code> — all 4 sigs → release contact</li>
+  <li><code>cron /timer-tick</code> — every minute, roll expired offers</li>
+  <li>Magic-link auth (Supabase)</li>
+  <li>Row-level security everywhere (agents see only their own data)</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Backend &middot; map data pipeline <span class="tag up" style="margin-left:6px">UPGRADE</span></h3>
+<p class="m">Current pipeline is fine for coords, needs a privacy split.</p>
+<ul class="clean">
+  <li>Google Sheet → GitHub Action (already running :17 / :47) <span class="tag have">HAVE</span></li>
+  <li><code>scripts/geocode_v2.py</code> — zippopotam + Nominatim <span class="tag have">HAVE</span></li>
+  <li><code>public/agents.json</code> — publicly served <span class="tag have">HAVE</span></li>
+  <li><b>STRIP</b> phone + email from <code>public/agents.json</code> <span class="tag up">UPGRADE</span></li>
+  <li>Write phone/email to Supabase <code>agents_private</code> instead <span class="tag build">BUILD</span></li>
+  <li>Scrub historical git for leaked phones/emails <span class="tag build">BUILD</span></li>
+</ul>
+</div>
+
+<div class="card">
+<h3>External &middot; integrations</h3>
+<p class="m">We don't own these; we talk to them.</p>
+<ul class="clean">
+  <li>HighLevel (GHL) — CRM, SMS, email, outside-brokerage e-sign <span class="tag have">HAVE</span></li>
+  <li>eXp Global Referral Platform — official 4-sig for eXp-to-eXp <span class="tag ask">DECIDE</span></li>
+  <li>Google Sheets API — agent roster source <span class="tag have">HAVE</span></li>
+  <li>ManyChat — IG deep links into each door <span class="tag have">HAVE</span></li>
+  <li>Stripe or HighLevel payouts — Influence Share disbursement <span class="tag build">BUILD</span></li>
+  <li>ListHub / IDX feed via eXp — Phase 2 <span class="tag ask">DECIDE</span></li>
+  <li>GA4 + Microsoft Clarity — analytics, masked <span class="tag build">BUILD</span></li>
+</ul>
+</div>
+
+</div>
+</section>
+
+
+<!-- 3. UI WIREFRAMES -->
+<section>
+<h4>03 &middot; UI mockups</h4>
+<h2>What each screen looks like.</h2>
+<p class="lede">Low-fidelity. The real design borrows the map's existing coral + white + pale blue system.</p>
+
+<div class="grid cols-3">
+
+<!-- Door picker -->
+<div class="mock">
+  <div class="mocktop"><b><span class="dot"></span>reloopia.com</b><small>Public</small></div>
+  <p style="font-weight:700">Who are you?</p>
+  <div class="doors">
+    <div class="door sel"><b>I'm buying</b><small>Find my agent</small></div>
+    <div class="door"><b>I'm selling</b><small>Meet a local listing agent</small></div>
+    <div class="door"><b>I'm an eXp agent</b><small>Send a client, keep your fee</small></div>
+    <div class="door"><b>I'm an outside agent</b><small>Refer out, get paid at closing</small></div>
+  </div>
+  <p style="margin-top:8px"><small>Lender door opens in Phase 3.</small></p>
+</div>
+
+<!-- Agent card locked -->
+<div class="mock">
+  <div class="mocktop"><b><span class="dot"></span>Map &middot; Clay, NY</b><small>Zip 13041</small></div>
+  <p><b>Jessica S.</b> <span style="background:var(--cos);color:var(--cot);padding:2px 6px;border-radius:99px;font-size:11px;font-weight:700">L2</span></p>
+  <p class="m" style="margin:4px 0 8px">Serves Clay and 25 miles</p>
+  <div class="lock">
+    <span class="blur">(555) 000-0000</span><br>
+    <span class="blur">jessica@example.com</span><br>
+    <small>Unlocks when the referral is signed.</small>
+  </div>
+  <div style="margin-top:10px"><span class="btn">Connect me with Jessica</span></div>
+</div>
+
+<!-- Door 1 form -->
+<div class="mock">
+  <div class="mocktop"><b><span class="dot"></span>Door 1 &middot; Buyer/Seller</b><small>25% to #teamgogo</small></div>
+  <div class="field">Your name</div>
+  <div class="field">Phone</div>
+  <div class="field">Email</div>
+  <div class="field">Home address (if selling)</div>
+  <div class="field">Buyer / Seller / Both</div>
+  <div class="field">Price range &middot; Timeline</div>
+  <p style="font-size:11px;color:var(--mut);margin:8px 0">☑ #teamgogo and the matched agent may contact me about my request.</p>
+  <span class="btn">Send</span>
+  <p style="margin-top:8px"><small>Jessica will be in touch within 24 hours.</small></p>
+</div>
+
+<!-- Door 2 form -->
+<div class="mock">
+  <div class="mocktop"><b><span class="dot"></span>Door 2 &middot; eXp agent</b><small>Fee is yours</small></div>
+  <div class="field">Your name &middot; Your eXp email</div>
+  <div class="field">Client is Buyer / Seller / Both</div>
+  <div class="field">Destination (city, state, zip)</div>
+  <div class="field">Price range &middot; Timeline</div>
+  <div class="field">Referral fee asking: 25%</div>
+  <p style="font-size:11px;color:var(--mut);margin:8px 0">☑ My client knows about this referral and agreed to share their details.</p>
+  <span class="btn">Send to Jessica</span>
+  <p style="margin-top:8px"><small>You'll file the agreement from your own eXp login.</small></p>
+</div>
+
+<!-- Agent portal offer -->
+<div class="mock">
+  <div class="mocktop"><b><span class="dot"></span>Agent portal</b><small>Jessica Smith</small></div>
+  <div style="border:2px solid var(--co);border-radius:10px;padding:10px;margin-bottom:8px">
+    <b style="font-size:18px">Buyer, Clay NY</b>
+    <span style="float:right;background:var(--cos);color:var(--cot);padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700">1h 42m left</span>
+    <p class="m">30 to 90 days. Around $550K. Map lead.</p>
+    <p><b>25% referral fee</b>, paid at closing through eXp.</p>
+    <div style="margin-top:6px"><span class="btn">Accept at 25%</span> <span class="btn ghost">Pass</span></div>
+  </div>
+  <p class="m">After Accept: eXp agreement goes out from HighLevel, HQ tracks signatures.</p>
+</div>
+
+<!-- HQ queue -->
+<div class="mock">
+  <div class="mocktop"><b><span class="dot"></span>HQ dashboard</b><small>Natalia &middot; today</small></div>
+  <p style="font-weight:700">3 referrals need us</p>
+  <div class="queue-item">
+    <div><b>Jordan Ellis</b><br><small>Waiting on agent &middot; 1h 42m left</small></div>
+    <span class="tag build">OFFER</span>
+  </div>
+  <div class="queue-item">
+    <div><b>Morgan Hale</b><br><small>Needs entry in eXp</small></div>
+    <span class="tag up">SIGNING</span>
+  </div>
+  <div class="queue-item">
+    <div><b>Sam Okafor</b><br><small>2 of 4 signed</small></div>
+    <span class="tag up">SIGNING</span>
+  </div>
+  <div class="bar" style="margin-top:12px">
+    <i class="d"></i><i class="d"></i><i></i><i></i><i></i><i></i>
+  </div>
+  <small>Offered → Accepted → Signing → Introduced → Contract → Paid</small>
+</div>
+
+</div>
+</section>
+
+
+<!-- 4. END-TO-END FLOW -->
+<section>
+<h4>04 &middot; End-to-end flow</h4>
+<h2>Door 1 walkthrough, step by step.</h2>
+
+<ol style="padding-left:22px">
+  <li style="padding:6px 0">Visitor lands on reloopia.com via Gogo's IG → ManyChat deep link goes to <code>#buy</code>.</li>
+  <li style="padding:6px 0">They search their zip, click Jessica S.'s pin. Phone and email are blurred.</li>
+  <li style="padding:6px 0">They tap "Connect me with Jessica" and fill the Door 1 form (name, phone, email, address, side, price, timeline, consent).</li>
+  <li style="padding:6px 0">Submission hits <code>POST /submit</code>. We create a <code>referral</code> + first <code>offer</code> to Jessica, log a <code>consent</code> + <code>event</code>.</li>
+  <li style="padding:6px 0">HighLevel sends Jessica an SMS: "Referral from #teamgogo, 25%, tap to accept." Agreement link included. 2-hour timer starts.</li>
+  <li style="padding:6px 0">Lead gets a success screen + confirmation: "Jessica will be in touch within 24 hours."</li>
+  <li style="padding:6px 0">Natalia sees it in HQ, calls Jessica, pushes the signature.</li>
+  <li style="padding:6px 0">Jessica taps Accept. Status goes to <code>enter</code>. HQ copies details into eXp's Global Referral Platform (or auto-fills if API is available).</li>
+  <li style="padding:6px 0">Four signatures roll in (orig agent, recv agent, orig broker, recv broker). Each one logs a <code>signature</code> row.</li>
+  <li style="padding:6px 0">On sig #4, <code>/unlock</code> fires: Jessica receives the lead's contact info, lead gets Jessica's. Timestamped intro thread on file.</li>
+  <li style="padding:6px 0">At closing, HQ marks paid. If Jessica was invited by someone, <code>influence_share_ledger</code> posts 20% of the platform's cut to the inviter, out of Gogo's side only.</li>
+  <li style="padding:6px 0">Timeout path: no accept in 2 hours → offer rolls to next-nearest. After the full queue, it hits the private team board. After that, HQ can post stripped-down details to eXp Marketplace.</li>
+</ol>
+</section>
+
+
+<!-- 5. OPEN QUESTIONS -->
+<section>
+<h4>05 &middot; Decide before launch</h4>
+<h2>Blockers that aren't code.</h2>
+<div class="grid cols-2">
+  <div class="card">
+    <h3>Compliance <span class="tag ask" style="margin-left:6px">DECIDE</span></h3>
+    <ul class="clean">
+      <li>MI broker sign-off: is the public gated site approved?</li>
+      <li>Which states can Gogo refer into on her MI license?</li>
+      <li>Can Ferny enter referrals in eXp on Gogo's behalf?</li>
+      <li>Outside-brokerage referral agreement wording (for Door 3)</li>
+      <li>Compliance consent text on the Door 1 form</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>eXp platform <span class="tag ask" style="margin-left:6px">DECIDE</span></h3>
+    <ul class="clean">
+      <li>API or prefilled URL for Global Referral Platform?</li>
+      <li>Can we parse signature status from eXp notification emails?</li>
+      <li>Team-only Marketplace posts (private, before public)?</li>
+      <li>Agent Landing Pages beta — does it fit here?</li>
+      <li>eXp approval for the ListHub / IDX Phase 2 feed license</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Brand <span class="tag ask" style="margin-left:6px">DECIDE</span></h3>
+    <ul class="clean">
+      <li>Full trademark clearance on Reloopia</li>
+      <li>Buy reloopia.com in Gogo's company name</li>
+      <li>Decide the "Founded by Gogo Bethke" endorsement placement</li>
+      <li>Decide: map.teamgogo.team redirect to reloopia, or keep as feeder?</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Influence Share <span class="tag ask" style="margin-left:6px">DECIDE</span></h3>
+    <ul class="clean">
+      <li>Confirm 20% of platform's cut (addendum proposal)</li>
+      <li>One level only (no MLM chain) — confirm</li>
+      <li>Payout rail: HighLevel, Stripe Connect, or manual wire?</li>
+      <li>Licensed agents only, fees through brokerages — confirmed</li>
+      <li>Transparency: show payout history on each invite link?</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+
+<!-- 6. BUILD ORDER -->
+<section>
+<h4>06 &middot; Build order</h4>
+<h2>What Sam ships, in order.</h2>
+<ol style="padding-left:22px;max-width:72ch">
+  <li style="padding:8px 0"><b>Strip phones + emails from the public map.</b> Repoint the geocode pipeline to write them into Supabase <code>agents_private</code>. Scrub historical git for leaks. <span class="tag up">UPGRADE</span></li>
+  <li style="padding:8px 0"><b>Stand up Supabase.</b> Create the tables above. Enable RLS. Add magic-link auth. <span class="tag build">BUILD</span></li>
+  <li style="padding:8px 0"><b>Build the agent portal skeleton.</b> Magic-link login + profile + opt-in with 25% consent. <span class="tag build">BUILD</span></li>
+  <li style="padding:8px 0"><b>Ship Door 1 (buyer/seller) end-to-end.</b> Door picker + gated form + <code>/submit</code> + HighLevel offer SMS + 2h timer + rollover. <span class="tag build">BUILD</span></li>
+  <li style="padding:8px 0"><b>Build HQ dashboard.</b> Queue, detail, copy-to-eXp button, nudge, manual rollover. <span class="tag build">BUILD</span></li>
+  <li style="padding:8px 0"><b>Run 10 real referrals end-to-end.</b> Fix what slows them down.</li>
+  <li style="padding:8px 0"><b>Add team board, Door 2, Door 3.</b> Leaderboard + recruiting list. <span class="tag build">BUILD</span></li>
+  <li style="padding:8px 0"><b>Ship Influence Share.</b> Invite codes, tracked signups, ledger, payouts. <span class="tag build">BUILD</span></li>
+  <li style="padding:8px 0"><b>Add GA4 + Clarity.</b> Public pages only, form fields masked. <span class="tag build">BUILD</span></li>
+  <li style="padding:8px 0"><b>Phase 2:</b> listings feed via ListHub/IDX (needs eXp license first).</li>
+  <li style="padding:8px 0"><b>Phase 3:</b> lender door.</li>
+</ol>
+</section>
+
+
+<!-- 7. DATA FLOW FROM EXISTING MAP -->
+<section>
+<h4>07 &middot; How Reloopia reads the existing map</h4>
+<h2>Zero-copy of the agent roster.</h2>
+<p class="lede">The existing map keeps running untouched. The new project consumes its data live so every sheet update flows through automatically.</p>
+
+<div class="note">
+  <b>Current pipeline (keep as-is):</b><br>
+  Google Sheet → GitHub Action (:17, :47) → <code>scripts/geocode_v2.py</code> → <code>public/agents.json</code> on Vercel → map.teamgogo.team
+</div>
+
+<div class="note">
+  <b>New pipeline (add):</b><br>
+  Same pipeline <b>also</b> writes contact details to Supabase <code>agents_private</code>. Public <code>agents.json</code> stops including phone + email.<br>
+  Reloopia frontend fetches <code>https://map.teamgogo.team/agents.json</code> live for coordinates, name, city, level.<br>
+  Reloopia backend looks up phone/email in <code>agents_private</code> only after a signed referral unlock.
+</div>
+
+<p>Result: when Gogo adds a new agent to her sheet, within 30 minutes they appear on both map.teamgogo.team <b>and</b> reloopia.com, and the gate works for them with no extra step.</p>
+</section>
+
+<p class="foot">Reloopia build dashboard &middot; prepared for Gogo, Sam, Kristy, Natalia &middot; December 29, 2026. Working name — pending trademark clearance.</p>
+
+</main>
+</body>
+</html>
