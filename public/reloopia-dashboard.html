@@ -82,6 +82,32 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)
 code{font:13px/1.4 "SF Mono",Menlo,monospace;background:var(--pan);padding:2px 6px;border-radius:4px}
 hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 .foot{color:var(--mut);font-size:13px;padding:20px 0}
+
+/* Progress colors. Each tracked item reads its status from reloopia-status.json */
+.track{--s:#9aa1a9;--st:#5b5b5b;--sb:#f4f5f6}
+.track li[data-id]{list-style:none;position:relative;margin:4px 0;padding:7px 10px 7px 30px!important;border-radius:8px}
+.track ul.clean,.track ol{padding-left:0!important}
+.track ol{counter-reset:step}
+.track ol li[data-id]{counter-increment:step;margin:8px 0}
+.track ol li[data-id] b:first-child::before{content:counter(step) ". "}
+.track li[data-status]{background:var(--sb)}
+.track li[data-status]::before{content:"";position:absolute;left:10px;top:14px;width:11px;height:11px;border-radius:50%;background:var(--s)}
+[data-status=not_started]{--s:#9aa1a9;--st:#5b5b5b;--sb:#f4f5f6}
+[data-status=in_progress]{--s:#e0a100;--st:#7a5b00;--sb:#fff5d6}
+[data-status=blocked]{--s:#c62828;--st:#a31f1f;--sb:#fde7e7}
+[data-status=done]{--s:#2f7d3a;--st:#246230;--sb:#e4f1e7}
+.track li[data-status=not_started]::before{background:#fff;border:2px solid var(--s)}
+.state{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;color:var(--st);white-space:nowrap}
+.state-note{display:block;font-size:13px;color:var(--st)}
+.track .tag{background:#fff;color:var(--mut);border:1px solid var(--line);padding:1px 8px;font-size:11px}
+.progress{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.progress .bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:12px}
+@media(max-width:860px){.progress .bars{grid-template-columns:1fr}}
+.progress .cap{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.stack{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#e6e8ea;margin-top:6px}
+.stack i{background:var(--s)}
+.keys{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:14px}
+.keys span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--s);margin-right:6px}
 </style>
 </head>
 <body>
@@ -95,6 +121,10 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
       <span class="phase">Phase 1 &middot; Referral gate</span>
       <span class="phase" style="opacity:.5">Phase 2 &middot; Listings layer</span>
       <span class="phase" style="opacity:.3">Phase 3 &middot; Lender leads</span>
+    </div>
+    <div class="progress" id="progress" aria-live="polite"><b>Build progress</b> <small id="progress-date">Loading status...</small>
+      <div class="bars" id="progress-bars"></div>
+      <div class="keys"><span data-status="not_started">Not started</span><span data-status="in_progress">In progress</span><span data-status="blocked">Blocked</span><span data-status="done">Done</span></div>
     </div>
   </div>
 </header>
@@ -419,10 +449,10 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 
 
 <!-- 2. COMPONENT INVENTORY -->
-<section>
+<section class="track" data-group="build">
 <h4>02 &middot; Component inventory</h4>
 <h2>Every moving part, grouped and tagged.</h2>
-<p class="lede">Status = HAVE (already built), UPGRADE (exists, needs change), BUILD (new).</p>
+<p class="lede">Color shows progress. Tags show the kind of work: HAVE (already exists), UPGRADE (exists, needs change), BUILD (new), DECIDE (open question).</p>
 
 <div class="grid cols-2">
 
@@ -430,15 +460,15 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <h3>Frontend &middot; public <span class="tag have" style="margin-left:6px">HAVE</span><span class="tag up" style="margin-left:4px">UPGRADE</span></h3>
 <p class="m">What the world sees on reloopia.com.</p>
 <ul class="clean">
-  <li>Leaflet + Stadia Maps base layer <span class="tag have">HAVE</span></li>
-  <li>Agent pin + card with name, city, L1/L2/L3 badge <span class="tag have">HAVE</span></li>
-  <li>Search by name/city/state/zip + "Find agents near me" <span class="tag have">HAVE</span></li>
-  <li>Country / level filters <span class="tag have">HAVE</span></li>
-  <li>Mask last name → "Jessica S." <span class="tag build">BUILD</span></li>
-  <li>Blur phone/email until unlock <span class="tag build">BUILD</span></li>
-  <li>Door picker (4 doors) + ManyChat deep-link URLs <span class="tag build">BUILD</span></li>
-  <li>Dark mode toggle <span class="tag have">HAVE</span></li>
-  <li>Attention counter per agent/listing <span class="tag build">BUILD</span></li>
+  <li data-id="map-base-layer">Leaflet + Stadia Maps base layer <span class="tag have">HAVE</span></li>
+  <li data-id="map-agent-pin-card">Agent pin + card with name, city, L1/L2/L3 badge <span class="tag have">HAVE</span></li>
+  <li data-id="map-search-near-me">Search by name/city/state/zip + "Find agents near me" <span class="tag have">HAVE</span></li>
+  <li data-id="map-country-level-filters">Country / level filters <span class="tag have">HAVE</span></li>
+  <li data-id="mask-last-name">Mask last name → "Jessica S." <span class="tag build">BUILD</span></li>
+  <li data-id="blur-contact">Blur phone/email until unlock <span class="tag build">BUILD</span></li>
+  <li data-id="door-picker">Door picker (4 doors) + ManyChat deep-link URLs <span class="tag build">BUILD</span></li>
+  <li data-id="map-dark-mode">Dark mode toggle <span class="tag have">HAVE</span></li>
+  <li data-id="attention-counter">Attention counter per agent/listing <span class="tag build">BUILD</span></li>
 </ul>
 </div>
 
@@ -446,12 +476,12 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <h3>Frontend &middot; gated form <span class="tag build" style="margin-left:6px">BUILD</span></h3>
 <p class="m">The submission IS the referral form.</p>
 <ul class="clean">
-  <li>Door 1 (buyer/seller): name, phone, email, address, side, price, timeline, consent</li>
-  <li>Door 2 (eXp agent): your name, eXp email, client side, destination, fee %</li>
-  <li>Door 3 (outside agent): agent name, brokerage, client info, destination, fee %, recruiting opt-in</li>
-  <li>Door 4 (lender, Phase 3): lender name, company, client info, destination</li>
-  <li>Compliance consent copy (TBD with MI broker)</li>
-  <li>Success screen with 24h SLA message</li>
+  <li data-id="form-door-1">Door 1 (buyer/seller): name, phone, email, address, side, price, timeline, consent</li>
+  <li data-id="form-door-2">Door 2 (eXp agent): your name, eXp email, client side, destination, fee %</li>
+  <li data-id="form-door-3">Door 3 (outside agent): agent name, brokerage, client info, destination, fee %, recruiting opt-in</li>
+  <li data-id="form-door-4-lender">Door 4 (lender, Phase 3): lender name, company, client info, destination</li>
+  <li data-id="form-consent-copy">Compliance consent copy (TBD with MI broker)</li>
+  <li data-id="form-success-screen">Success screen with 24h SLA message</li>
 </ul>
 </div>
 
@@ -459,13 +489,13 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <h3>Frontend &middot; agent portal <span class="tag build" style="margin-left:6px">BUILD</span></h3>
 <p class="m">Magic-link login. One screen does everything.</p>
 <ul class="clean">
-  <li>Offer card with 2h countdown + accept/pass</li>
-  <li>My referrals list + 6-step progress bar</li>
-  <li>Private team board (pre-eXp Marketplace)</li>
-  <li>Send a referral (Door 2 initiated by agent)</li>
-  <li>Profile: opt-in toggle with 25% consent language, areas served</li>
-  <li>Preferred agents + Most introductions leaderboard</li>
-  <li>Invite link + Influence Share earnings</li>
+  <li data-id="portal-offer-card">Offer card with 2h countdown + accept/pass</li>
+  <li data-id="portal-my-referrals">My referrals list + 6-step progress bar</li>
+  <li data-id="portal-team-board">Private team board (pre-eXp Marketplace)</li>
+  <li data-id="portal-send-referral">Send a referral (Door 2 initiated by agent)</li>
+  <li data-id="portal-profile-opt-in">Profile: opt-in toggle with 25% consent language, areas served</li>
+  <li data-id="portal-leaderboard">Preferred agents + Most introductions leaderboard</li>
+  <li data-id="portal-invite-earnings">Invite link + Influence Share earnings</li>
 </ul>
 </div>
 
@@ -473,13 +503,13 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <h3>Frontend &middot; HQ dashboard <span class="tag build" style="margin-left:6px">BUILD</span></h3>
 <p class="m">Natalia's cockpit.</p>
 <ul class="clean">
-  <li>Queue: Needs us / Waiting / Signing / Live / Closed</li>
-  <li>Referral detail: contact, offer, signatures, history log</li>
-  <li>"Copy details for eXp" button (fills Global Referral form)</li>
-  <li>Nudge button (SMS/email via HighLevel)</li>
-  <li>"Move to next now" (manual rollover)</li>
-  <li>Outside-agent recruiting list with follow-up status</li>
-  <li>Money in flight KPI + commission rate setting</li>
+  <li data-id="hq-queue">Queue: Needs us / Waiting / Signing / Live / Closed</li>
+  <li data-id="hq-referral-detail">Referral detail: contact, offer, signatures, history log</li>
+  <li data-id="hq-copy-for-exp">"Copy details for eXp" button (fills Global Referral form)</li>
+  <li data-id="hq-nudge">Nudge button (SMS/email via HighLevel)</li>
+  <li data-id="hq-move-to-next">"Move to next now" (manual rollover)</li>
+  <li data-id="hq-outside-recruiting">Outside-agent recruiting list with follow-up status</li>
+  <li data-id="hq-money-in-flight">Money in flight KPI + commission rate setting</li>
 </ul>
 </div>
 
@@ -487,15 +517,15 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <h3>Backend &middot; data <span class="tag build" style="margin-left:6px">BUILD</span></h3>
 <p class="m">Supabase Postgres, all private.</p>
 <ul class="clean">
-  <li><code>agents_private</code> — phone, email, invite_code, platform_active, areas_served</li>
-  <li><code>referrals</code> — side, price, timeline, side_a, side_b, status, door</li>
-  <li><code>offers</code> — referral_id, agent_id, sent_at, expires_at, result</li>
-  <li><code>signatures</code> — referral_id, role (orig_agent / recv_agent / orig_broker / recv_broker), signed_at</li>
-  <li><code>consents</code> — who consented to what, when, from where</li>
-  <li><code>outside_agents</code> — recruiting pipeline</li>
-  <li><code>invites</code> + <code>influence_share_ledger</code> — who recruited whom, payouts</li>
-  <li><code>events</code> — immutable audit log</li>
-  <li><code>listings</code> (Phase 2)</li>
+  <li data-id="db-agents-private"><code>agents_private</code> — phone, email, invite_code, platform_active, areas_served</li>
+  <li data-id="db-referrals"><code>referrals</code> — side, price, timeline, side_a, side_b, status, door</li>
+  <li data-id="db-offers"><code>offers</code> — referral_id, agent_id, sent_at, expires_at, result</li>
+  <li data-id="db-signatures"><code>signatures</code> — referral_id, role (orig_agent / recv_agent / orig_broker / recv_broker), signed_at</li>
+  <li data-id="db-consents"><code>consents</code> — who consented to what, when, from where</li>
+  <li data-id="db-outside-agents"><code>outside_agents</code> — recruiting pipeline</li>
+  <li data-id="db-invites-ledger"><code>invites</code> + <code>influence_share_ledger</code> — who recruited whom, payouts</li>
+  <li data-id="db-events"><code>events</code> — immutable audit log</li>
+  <li data-id="db-listings"><code>listings</code> (Phase 2)</li>
 </ul>
 </div>
 
@@ -503,14 +533,14 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <h3>Backend &middot; services <span class="tag build" style="margin-left:6px">BUILD</span></h3>
 <p class="m">Supabase Edge Functions + a small cron.</p>
 <ul class="clean">
-  <li><code>POST /submit</code> — gated form → create referral + send first offer</li>
-  <li><code>POST /offers/:id/accept</code> — agent accepts → fire HighLevel agreement</li>
-  <li><code>POST /offers/:id/pass</code> — pass or timeout → next in queue</li>
-  <li><code>POST /signatures/webhook</code> — HighLevel + eXp email parse → update sigs</li>
-  <li><code>POST /referrals/:id/unlock</code> — all 4 sigs → release contact</li>
-  <li><code>cron /timer-tick</code> — every minute, roll expired offers</li>
-  <li>Magic-link auth (Supabase)</li>
-  <li>Row-level security everywhere (agents see only their own data)</li>
+  <li data-id="api-submit"><code>POST /submit</code> — gated form → create referral + send first offer</li>
+  <li data-id="api-offer-accept"><code>POST /offers/:id/accept</code> — agent accepts → fire HighLevel agreement</li>
+  <li data-id="api-offer-pass"><code>POST /offers/:id/pass</code> — pass or timeout → next in queue</li>
+  <li data-id="api-signatures-webhook"><code>POST /signatures/webhook</code> — HighLevel + eXp email parse → update sigs</li>
+  <li data-id="api-referral-unlock"><code>POST /referrals/:id/unlock</code> — all 4 sigs → release contact</li>
+  <li data-id="cron-timer-tick"><code>cron /timer-tick</code> — every minute, roll expired offers</li>
+  <li data-id="auth-magic-link">Magic-link auth (Supabase)</li>
+  <li data-id="row-level-security">Row-level security everywhere (agents see only their own data)</li>
 </ul>
 </div>
 
@@ -518,12 +548,12 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <h3>Backend &middot; map data pipeline <span class="tag up" style="margin-left:6px">UPGRADE</span></h3>
 <p class="m">Current pipeline is fine for coords, needs a privacy split.</p>
 <ul class="clean">
-  <li>Google Sheet → GitHub Action (already running :17 / :47) <span class="tag have">HAVE</span></li>
-  <li><code>scripts/geocode_v2.py</code> — zippopotam + Nominatim <span class="tag have">HAVE</span></li>
-  <li><code>public/agents.json</code> — publicly served <span class="tag have">HAVE</span></li>
-  <li><b>STRIP</b> phone + email from <code>public/agents.json</code> <span class="tag up">UPGRADE</span></li>
-  <li>Write phone/email to Supabase <code>agents_private</code> instead <span class="tag build">BUILD</span></li>
-  <li>Scrub historical git for leaked phones/emails <span class="tag build">BUILD</span></li>
+  <li data-id="pipeline-sheet-action">Google Sheet → GitHub Action (already running :17 / :47) <span class="tag have">HAVE</span></li>
+  <li data-id="pipeline-geocode"><code>scripts/geocode_v2.py</code> — zippopotam + Nominatim <span class="tag have">HAVE</span></li>
+  <li data-id="pipeline-agents-json"><code>public/agents.json</code> — publicly served <span class="tag have">HAVE</span></li>
+  <li data-id="pipeline-public-private-split"><b>STRIP</b> phone + email from <code>public/agents.json</code> <span class="tag up">UPGRADE</span></li>
+  <li data-id="pipeline-private-sync">Write phone/email to Supabase <code>agents_private</code> instead <span class="tag build">BUILD</span></li>
+  <li data-id="pipeline-history-cleanup">Scrub historical git for leaked phones/emails <span class="tag build">BUILD</span></li>
 </ul>
 </div>
 
@@ -531,13 +561,13 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <h3>External &middot; integrations</h3>
 <p class="m">We don't own these; we talk to them.</p>
 <ul class="clean">
-  <li>HighLevel (GHL) — CRM, SMS, email, outside-brokerage e-sign <span class="tag have">HAVE</span></li>
-  <li>eXp Global Referral Platform — official 4-sig for eXp-to-eXp <span class="tag ask">DECIDE</span></li>
-  <li>Google Sheets API — agent roster source <span class="tag have">HAVE</span></li>
-  <li>ManyChat — IG deep links into each door <span class="tag have">HAVE</span></li>
-  <li>Stripe or HighLevel payouts — Influence Share disbursement <span class="tag build">BUILD</span></li>
-  <li>ListHub / IDX feed via eXp — Phase 2 <span class="tag ask">DECIDE</span></li>
-  <li>GA4 + Microsoft Clarity — analytics, masked <span class="tag build">BUILD</span></li>
+  <li data-id="ext-highlevel">HighLevel (GHL) — CRM, SMS, email, outside-brokerage e-sign <span class="tag have">HAVE</span></li>
+  <li data-id="ext-exp-global-referral">eXp Global Referral Platform — official 4-sig for eXp-to-eXp <span class="tag ask">DECIDE</span></li>
+  <li data-id="ext-google-sheet">Google Sheets API — agent roster source <span class="tag have">HAVE</span></li>
+  <li data-id="ext-manychat">ManyChat — IG deep links into each door <span class="tag have">HAVE</span></li>
+  <li data-id="ext-payouts">Stripe or HighLevel payouts — Influence Share disbursement <span class="tag build">BUILD</span></li>
+  <li data-id="ext-listhub-idx">ListHub / IDX feed via eXp — Phase 2 <span class="tag ask">DECIDE</span></li>
+  <li data-id="ext-ga4-clarity">GA4 + Microsoft Clarity — analytics, masked <span class="tag build">BUILD</span></li>
 </ul>
 </div>
 
@@ -668,47 +698,47 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 
 
 <!-- 5. OPEN QUESTIONS -->
-<section>
+<section class="track" data-group="decisions">
 <h4>05 &middot; Decide before launch</h4>
 <h2>Blockers that aren't code.</h2>
 <div class="grid cols-2">
   <div class="card">
     <h3>Compliance <span class="tag ask" style="margin-left:6px">DECIDE</span></h3>
     <ul class="clean">
-      <li>MI broker sign-off: is the public gated site approved?</li>
-      <li>Which states can Gogo refer into on her MI license?</li>
-      <li>Can Ferny enter referrals in eXp on Gogo's behalf?</li>
-      <li>Outside-brokerage referral agreement wording (for Door 3)</li>
-      <li>Compliance consent text on the Door 1 form</li>
+      <li data-id="decide-mi-broker">MI broker sign-off: is the public gated site approved?</li>
+      <li data-id="decide-referral-states">Which states can Gogo refer into on her MI license?</li>
+      <li data-id="decide-ferny-exp-entry">Can Ferny enter referrals in eXp on Gogo's behalf?</li>
+      <li data-id="decide-outside-agreement">Outside-brokerage referral agreement wording (for Door 3)</li>
+      <li data-id="decide-consent-text">Compliance consent text on the Door 1 form</li>
     </ul>
   </div>
   <div class="card">
     <h3>eXp platform <span class="tag ask" style="margin-left:6px">DECIDE</span></h3>
     <ul class="clean">
-      <li>API or prefilled URL for Global Referral Platform?</li>
-      <li>Can we parse signature status from eXp notification emails?</li>
-      <li>Team-only Marketplace posts (private, before public)?</li>
-      <li>Agent Landing Pages beta — does it fit here?</li>
-      <li>eXp approval for the ListHub / IDX Phase 2 feed license</li>
+      <li data-id="decide-exp-api">API or prefilled URL for Global Referral Platform?</li>
+      <li data-id="decide-exp-email-parse">Can we parse signature status from eXp notification emails?</li>
+      <li data-id="decide-team-marketplace">Team-only Marketplace posts (private, before public)?</li>
+      <li data-id="decide-landing-pages-beta">Agent Landing Pages beta — does it fit here?</li>
+      <li data-id="decide-listhub-license">eXp approval for the ListHub / IDX Phase 2 feed license</li>
     </ul>
   </div>
   <div class="card">
     <h3>Brand <span class="tag ask" style="margin-left:6px">DECIDE</span></h3>
     <ul class="clean">
-      <li>Full trademark clearance on Reloopia</li>
-      <li>Buy reloopia.com in Gogo's company name</li>
-      <li>Decide the "Founded by Gogo Bethke" endorsement placement</li>
-      <li>Decide: map.teamgogo.team redirect to reloopia, or keep as feeder?</li>
+      <li data-id="decide-trademark">Full trademark clearance on Reloopia</li>
+      <li data-id="decide-buy-domain">Buy reloopia.com in Gogo's company name</li>
+      <li data-id="decide-founded-by">Decide the "Founded by Gogo Bethke" endorsement placement</li>
+      <li data-id="decide-map-domain">Decide: map.teamgogo.team redirect to reloopia, or keep as feeder?</li>
     </ul>
   </div>
   <div class="card">
     <h3>Influence Share <span class="tag ask" style="margin-left:6px">DECIDE</span></h3>
     <ul class="clean">
-      <li>Confirm 20% of platform's cut (addendum proposal)</li>
-      <li>One level only (no MLM chain) — confirm</li>
-      <li>Payout rail: HighLevel, Stripe Connect, or manual wire?</li>
-      <li>Licensed agents only, fees through brokerages — confirmed</li>
-      <li>Transparency: show payout history on each invite link?</li>
+      <li data-id="decide-influence-20">Confirm 20% of platform's cut (addendum proposal)</li>
+      <li data-id="decide-one-level">One level only (no MLM chain) — confirm</li>
+      <li data-id="decide-payout-rail">Payout rail: HighLevel, Stripe Connect, or manual wire?</li>
+      <li data-id="decide-licensed-only">Licensed agents only, fees through brokerages — confirmed</li>
+      <li data-id="decide-payout-history">Transparency: show payout history on each invite link?</li>
     </ul>
   </div>
 </div>
@@ -716,21 +746,21 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 
 
 <!-- 6. BUILD ORDER -->
-<section>
+<section class="track" data-group="steps">
 <h4>06 &middot; Build order</h4>
 <h2>What Sam ships, in order.</h2>
 <ol style="padding-left:22px;max-width:72ch">
-  <li style="padding:8px 0"><b>Strip phones + emails from the public map.</b> Repoint the geocode pipeline to write them into Supabase <code>agents_private</code>. Scrub historical git for leaks. <span class="tag up">UPGRADE</span></li>
-  <li style="padding:8px 0"><b>Stand up Supabase.</b> Create the tables above. Enable RLS. Add magic-link auth. <span class="tag build">BUILD</span></li>
-  <li style="padding:8px 0"><b>Build the agent portal skeleton.</b> Magic-link login + profile + opt-in with 25% consent. <span class="tag build">BUILD</span></li>
-  <li style="padding:8px 0"><b>Ship Door 1 (buyer/seller) end-to-end.</b> Door picker + gated form + <code>/submit</code> + HighLevel offer SMS + 2h timer + rollover. <span class="tag build">BUILD</span></li>
-  <li style="padding:8px 0"><b>Build HQ dashboard.</b> Queue, detail, copy-to-eXp button, nudge, manual rollover. <span class="tag build">BUILD</span></li>
-  <li style="padding:8px 0"><b>Run 10 real referrals end-to-end.</b> Fix what slows them down.</li>
-  <li style="padding:8px 0"><b>Add team board, Door 2, Door 3.</b> Leaderboard + recruiting list. <span class="tag build">BUILD</span></li>
-  <li style="padding:8px 0"><b>Ship Influence Share.</b> Invite codes, tracked signups, ledger, payouts. <span class="tag build">BUILD</span></li>
-  <li style="padding:8px 0"><b>Add GA4 + Clarity.</b> Public pages only, form fields masked. <span class="tag build">BUILD</span></li>
-  <li style="padding:8px 0"><b>Phase 2:</b> listings feed via ListHub/IDX (needs eXp license first).</li>
-  <li style="padding:8px 0"><b>Phase 3:</b> lender door.</li>
+  <li data-id="step-01-public-private-split" style="padding:8px 0"><b>Strip phones + emails from the public map.</b> Repoint the geocode pipeline to write them into Supabase <code>agents_private</code>. Scrub historical git for leaks. <span class="tag up">UPGRADE</span></li>
+  <li data-id="step-02-supabase" style="padding:8px 0"><b>Stand up Supabase.</b> Create the tables above. Enable RLS. Add magic-link auth. <span class="tag build">BUILD</span></li>
+  <li data-id="step-03-agent-portal" style="padding:8px 0"><b>Build the agent portal skeleton.</b> Magic-link login + profile + opt-in with 25% consent. <span class="tag build">BUILD</span></li>
+  <li data-id="step-04-door-1" style="padding:8px 0"><b>Ship Door 1 (buyer/seller) end-to-end.</b> Door picker + gated form + <code>/submit</code> + HighLevel offer SMS + 2h timer + rollover. <span class="tag build">BUILD</span></li>
+  <li data-id="step-05-hq-dashboard" style="padding:8px 0"><b>Build HQ dashboard.</b> Queue, detail, copy-to-eXp button, nudge, manual rollover. <span class="tag build">BUILD</span></li>
+  <li data-id="step-06-ten-referrals" style="padding:8px 0"><b>Run 10 real referrals end-to-end.</b> Fix what slows them down.</li>
+  <li data-id="step-07-doors-2-3-team-board" style="padding:8px 0"><b>Add team board, Door 2, Door 3.</b> Leaderboard + recruiting list. <span class="tag build">BUILD</span></li>
+  <li data-id="step-08-influence-share" style="padding:8px 0"><b>Ship Influence Share.</b> Invite codes, tracked signups, ledger, payouts. <span class="tag build">BUILD</span></li>
+  <li data-id="step-09-ga4-clarity" style="padding:8px 0"><b>Add GA4 + Clarity.</b> Public pages only, form fields masked. <span class="tag build">BUILD</span></li>
+  <li data-id="step-10-listings" style="padding:8px 0"><b>Phase 2:</b> listings feed via ListHub/IDX (needs eXp license first).</li>
+  <li data-id="step-11-lender-door" style="padding:8px 0"><b>Phase 3:</b> lender door.</li>
 </ol>
 </section>
 
@@ -759,5 +789,42 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <p class="foot">Reloopia build dashboard &middot; prepared for Gogo, Sam, Kristy, Natalia &middot; December 29, 2026. Working name — pending trademark clearance.</p>
 
 </main>
+<script>
+// To change an item, edit its line in reloopia-status.json. Colors, labels and bars all follow it.
+(async function(){
+  const LABEL={done:"Done",in_progress:"In progress",blocked:"Blocked",not_started:"Not started"};
+  const GROUPS=[["steps","Build steps"],["build","Parts"],["decisions","Decisions"]];
+  const date=document.getElementById("progress-date");
+  try{
+    const res=await fetch("reloopia-status.json",{cache:"no-cache"});
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    const data=await res.json();
+    document.querySelectorAll("li[data-id]").forEach(li=>{
+      const item=data.items[li.dataset.id];
+      if(!item||!LABEL[item.status]){console.warn("No valid status for",li.dataset.id);return;}
+      li.dataset.status=item.status;
+      const state=document.createElement("span");
+      state.className="state";state.textContent=LABEL[item.status];li.append(" ",state);
+      if(item.note){const n=document.createElement("span");n.className="state-note";n.textContent=item.note;li.append(n);}
+    });
+    const bars=document.getElementById("progress-bars");
+    GROUPS.forEach(([key,name])=>{
+      const all=[...document.querySelectorAll('[data-group="'+key+'"] li[data-id]')];
+      const count=s=>all.filter(li=>li.dataset.status===s).length;
+      const box=document.createElement("div"),cap=document.createElement("div"),stack=document.createElement("div");
+      cap.className="cap";stack.className="stack";
+      const b=document.createElement("b"),t=document.createElement("span");
+      b.textContent=name;t.textContent=count("done")+" of "+all.length+" done";cap.append(b,t);
+      ["done","in_progress","blocked"].forEach(s=>{
+        const i=document.createElement("i");i.dataset.status=s;i.style.width=count(s)/all.length*100+"%";stack.append(i);
+      });
+      box.append(cap,stack);bars.append(box);
+    });
+    date.textContent="Updated "+data.updated;
+  }catch(e){
+    console.error(e);date.textContent="Status could not load. Refresh to try again.";
+  }
+})();
+</script>
 </body>
 </html>
