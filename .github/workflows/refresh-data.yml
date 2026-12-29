@@ -30,11 +30,12 @@ jobs:
 
       - name: Download latest sheet
         timeout-minutes: 2
-        run: |
-          curl -fsSL --max-time 60 --retry 2 --retry-delay 5 \
-            "https://docs.google.com/spreadsheets/d/1AuNeVPAhWvdFvHiSIIz1UW6sgTMYSmIy05wTo42uVdY/export?format=csv&gid=644049566" \
-            -o agents-source.csv
-          echo "Source rows: $(wc -l < agents-source.csv)"
+        env:
+          SHEET_FEED_URL: ${{ secrets.SHEET_FEED_URL }}
+          SHEET_FEED_TOKEN: ${{ secrets.SHEET_FEED_TOKEN }}
+          # Used only until the two secrets above are set.
+          LEGACY_SHEET_CSV_URL: https://docs.google.com/spreadsheets/d/1AuNeVPAhWvdFvHiSIIz1UW6sgTMYSmIy05wTo42uVdY/export?format=csv&gid=644049566
+        run: python3 scripts/fetch_sheet.py
 
       - name: Re-geocode (cache makes repeat runs fast)
         timeout-minutes: 9
