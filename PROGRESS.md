@@ -52,7 +52,7 @@ A public web-based directory of every #teamgogo eXp Realty agent. Visitors can b
 ```
 Google Sheet (Gogo's team edits here)
   → GitHub Action runs every 30 minutes (at :17 and :47 past)
-  → Downloads sheet as CSV
+  → Downloads the active-agents tab as CSV (`scripts/fetch_sheet.py`, see "Roster feed" below)
   → Geocodes any new zip codes (zippopotam.us first, then Nominatim)
   → Runs safeguards (row-count drop check, cross-run coord drift, country-bounding-box validation)
   → Commits updated `public/agents.json` if anything changed
@@ -128,6 +128,11 @@ Failed refreshes email the repo owner and don't overwrite the good data.
 ---
 
 ## Recent Fixes / Conventions to Remember
+
+### Roster feed — 2026-12-29
+- `scripts/fetch_sheet.py` downloads the roster for the refresh job. When the repository secrets `SHEET_FEED_URL` and `SHEET_FEED_TOKEN` are set, it reads from a small Apps Script inside the roster spreadsheet that returns only the active-agents tab. Until both are set, it uses the sheet link as before.
+- `scripts/sheet_feed.gs` is the reference copy of that Apps Script, with setup steps at the top. The running copy lives in the spreadsheet under Extensions → Apps Script. After editing it there, publish with Deploy → Manage deployments → Edit → New version, so the URL stays the same.
+- If the private feed fails, the refresh fails and the map keeps its last good data. It does not go back to the link.
 
 ### 🕒 Session summary — 2026-09-30 (eXp killed Agent IDs → email is the new key)
 eXp removed the "Agent ID" feature system-wide and Gogo's source sheet was restructured to match. From ~08:00 UTC every hourly refresh crashed at header detection (script hunted for the "Agent ID" column, which no longer exists). The site kept serving the last-good `agents.json` from 07:30 UTC — no visible breakage — but nothing new could land until the script was rewritten.
