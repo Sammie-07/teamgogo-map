@@ -198,6 +198,7 @@ Also this session: fixed Galina Iancu invisibility (peer-matcher now ignores non
 - Page: `public/reloopia-dashboard.html`, live at https://map.teamgogo.team/reloopia-dashboard.html. `docs/reloopia-dashboard.html` is a link to the same file, so there is one copy to edit.
 - Progress colors come from `public/reloopia-status.json`. Each item has a `status` (`not_started`, `in_progress`, `blocked` or `done`) and an optional `note`. Change the line, update the `updated` date, and the colors and progress bars follow.
 - `current_phase` sets the "We are here" marker. Each item's `phase` decides which phase bar it counts toward. Items with no `phase` were already running before Reloopia.
+- The Questions tab (`#questions`) holds every open question with its working answer. When Gogo settles one, set its status to `done` and change "Working answer" to "Answer" with the final wording.
 - Update the status in the same pull request that ships the work. The page is public, so keep notes free of sensitive details.
 - A new item needs a `data-id` on its `<li>` and a matching line in the status file.
 

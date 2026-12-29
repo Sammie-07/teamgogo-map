@@ -115,6 +115,25 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 .in-phase{display:inline-block;margin-left:6px;font-size:12px;color:var(--mut);white-space:nowrap}
 .keys{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:14px}
 .keys span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--s);margin-right:6px}
+.tabs{display:flex;gap:8px;margin-top:24px;border-bottom:1px solid var(--line)}
+.tabs button{font:inherit;font-weight:700;color:var(--mut);background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--co)}
+.tabs button:focus-visible{outline:2px solid var(--cot);outline-offset:2px}
+#open-count:not(:empty){margin-left:6px;padding:1px 8px;border-radius:99px;background:#fff5d6;color:#7a5b00;font-size:12px}
+.questions .lede{margin-top:8px}
+.q-group{margin:28px 0 8px}
+.questions ul.clean{max-width:860px}
+.questions li[data-id]{padding:12px 14px 12px 34px!important;margin:8px 0}
+.questions li[data-status]::before{top:19px}
+.pick{display:block;margin-top:4px}
+.pick em{font-style:normal;font-weight:700}
+.questions li small{display:block;margin-top:2px}
+.chips:not(:empty){display:block;margin-top:6px}
+.need,.gate{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:12px;font-weight:600}
+.gate{border-color:var(--cot);color:var(--cot)}
+.questions .keys span::before{display:none}
+.questions .state{margin-left:0}
+.state.open{padding:1px 8px;border-radius:99px;background:#ffe39a;color:#5e4600}
 </style>
 </head>
 <body>
@@ -124,6 +143,10 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
     <span class="logo">Reloopia build dashboard</span>
     <h1 style="margin-top:14px">The referral gate on top of the #teamgogo map.</h1>
     <p class="sub">Neutral brand (working name: Reloopia). Founded by Gogo Bethke. Toll booth on 1,434 agents, 6 countries, 47 states. Four doors, one firewall: no signed referral, no contact info. Phase 2 adds a ListHub/IDX listings layer. Phase 3 opens a lender door.</p>
+<nav class="tabs" role="tablist" aria-label="Dashboard">
+  <button role="tab" id="tab-build" aria-controls="panel-build" aria-selected="true">Build plan</button>
+  <button role="tab" id="tab-questions" aria-controls="panel-questions" aria-selected="false">Questions <span id="open-count"></span></button>
+</nav>
     <div class="progress" id="progress" aria-live="polite"><b id="progress-now">Build progress</b> <small id="progress-date">Loading status...</small>
       <div id="phases"></div>
       <div class="bars" id="progress-bars"></div>
@@ -133,6 +156,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 </header>
 
 <main class="w">
+<div id="panel-build" role="tabpanel" aria-labelledby="tab-build">
 
 <!-- 1. ARCHITECTURE DIAGRAM -->
 <section>
@@ -537,7 +561,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <p class="m">Supabase Edge Functions + a small cron.</p>
 <ul class="clean">
   <li data-id="api-submit"><code>POST /submit</code> — gated form → create referral + send first offer</li>
-  <li data-id="api-offer-accept"><code>POST /offers/:id/accept</code> — agent accepts → fire HighLevel agreement</li>
+  <li data-id="api-offer-accept"><code>POST /offers/:id/accept</code> — agent accepts → HQ starts the agreement</li>
   <li data-id="api-offer-pass"><code>POST /offers/:id/pass</code> — pass or timeout → next in queue</li>
   <li data-id="api-signatures-webhook"><code>POST /signatures/webhook</code> — HighLevel + eXp email parse → update sigs</li>
   <li data-id="api-referral-unlock"><code>POST /referrals/:id/unlock</code> — all 4 sigs → release contact</li>
@@ -555,6 +579,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
   <li data-id="pipeline-geocode"><code>scripts/geocode_v2.py</code> — zippopotam + Nominatim <span class="tag have">HAVE</span></li>
   <li data-id="pipeline-agents-json"><code>public/agents.json</code> — publicly served <span class="tag have">HAVE</span></li>
   <li data-id="pipeline-public-private-split">Split public and private agent data <span class="tag up">UPGRADE</span></li>
+  <li data-id="pipeline-private-feed">Roster refresh runs on a private feed <span class="tag build">BUILD</span></li>
   <li data-id="pipeline-private-sync">Sync agent contact details to Supabase <code>agents_private</code> <span class="tag build">BUILD</span></li>
   <li data-id="pipeline-history-cleanup">Tidy up older data files <span class="tag build">BUILD</span></li>
 </ul>
@@ -709,7 +734,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
   <div class="field">Price range &middot; Timeline</div>
   <p style="font-size:11px;color:var(--mut);margin:8px 0">☑ #teamgogo and the matched agent may contact me about my request.</p>
   <span class="btn">Send</span>
-  <p style="margin-top:8px"><small>Jessica will be in touch within 24 hours.</small></p>
+  <p style="margin-top:8px"><small>Our team will be in touch within 24 hours.</small></p>
 </div>
 
 <!-- Door 2 form -->
@@ -735,7 +760,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
     <p><b>25% referral fee</b>, paid at closing through eXp.</p>
     <div style="margin-top:6px"><span class="btn">Accept at 25%</span> <span class="btn ghost">Pass</span></div>
   </div>
-  <p class="m">After Accept: eXp agreement goes out from HighLevel, HQ tracks signatures.</p>
+  <p class="m">After Accept: HQ starts the agreement in eXp and tracks signatures.</p>
 </div>
 
 <!-- HQ queue -->
@@ -774,8 +799,8 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
   <li style="padding:6px 0">They search their zip, click Jessica S.'s pin. Phone and email are blurred.</li>
   <li style="padding:6px 0">They tap "Connect me with Jessica" and fill the Door 1 form (name, phone, email, address, side, price, timeline, consent).</li>
   <li style="padding:6px 0">Submission hits <code>POST /submit</code>. We create a <code>referral</code> + first <code>offer</code> to Jessica, log a <code>consent</code> + <code>event</code>.</li>
-  <li style="padding:6px 0">HighLevel sends Jessica an SMS: "Referral from #teamgogo, 25%, tap to accept." Agreement link included. 2-hour timer starts.</li>
-  <li style="padding:6px 0">Lead gets a success screen + confirmation: "Jessica will be in touch within 24 hours."</li>
+  <li style="padding:6px 0">HighLevel sends Jessica an SMS: "Referral from #teamgogo, 25%, tap to accept." 2-hour timer starts.</li>
+  <li style="padding:6px 0">Lead gets a success screen + confirmation: "Our team will be in touch within 24 hours."</li>
   <li style="padding:6px 0">Natalia sees it in HQ, calls Jessica, pushes the signature.</li>
   <li style="padding:6px 0">Jessica taps Accept. Status goes to <code>enter</code>. HQ copies details into eXp's Global Referral Platform (or auto-fills if API is available).</li>
   <li style="padding:6px 0">Four signatures roll in (orig agent, recv agent, orig broker, recv broker). Each one logs a <code>signature</code> row.</li>
@@ -786,60 +811,12 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 </section>
 
 
-<!-- 6. OPEN QUESTIONS -->
-<section class="track" data-group="decisions">
-<h4>06 &middot; Decide before launch</h4>
-<h2>Blockers that aren't code.</h2>
-<div class="grid cols-2">
-  <div class="card">
-    <h3>Compliance <span class="tag ask" style="margin-left:6px">DECIDE</span></h3>
-    <ul class="clean">
-      <li data-id="decide-mi-broker">MI broker sign-off: is the public gated site approved?</li>
-      <li data-id="decide-referral-states">Which states can Gogo refer into on her MI license?</li>
-      <li data-id="decide-ferny-exp-entry">Can Ferny enter referrals in eXp on Gogo's behalf?</li>
-      <li data-id="decide-outside-agreement">Outside-brokerage referral agreement wording (for Door 3)</li>
-      <li data-id="decide-consent-text">Compliance consent text on the Door 1 form</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h3>eXp platform <span class="tag ask" style="margin-left:6px">DECIDE</span></h3>
-    <ul class="clean">
-      <li data-id="decide-exp-api">API or prefilled URL for Global Referral Platform?</li>
-      <li data-id="decide-exp-email-parse">Can we parse signature status from eXp notification emails?</li>
-      <li data-id="decide-team-marketplace">Team-only Marketplace posts (private, before public)?</li>
-      <li data-id="decide-landing-pages-beta">Agent Landing Pages beta — does it fit here?</li>
-      <li data-id="decide-listhub-license">eXp approval for the ListHub / IDX Phase 2 feed license</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h3>Brand <span class="tag ask" style="margin-left:6px">DECIDE</span></h3>
-    <ul class="clean">
-      <li data-id="decide-trademark">Full trademark clearance on Reloopia</li>
-      <li data-id="decide-buy-domain">Buy reloopia.com in Gogo's company name</li>
-      <li data-id="decide-founded-by">Decide the "Founded by Gogo Bethke" endorsement placement</li>
-      <li data-id="decide-map-domain">Decide: map.teamgogo.team redirect to reloopia, or keep as feeder?</li>
-    </ul>
-  </div>
-  <div class="card">
-    <h3>Influence Share <span class="tag ask" style="margin-left:6px">DECIDE</span></h3>
-    <ul class="clean">
-      <li data-id="decide-influence-20">Confirm 20% of platform's cut (addendum proposal)</li>
-      <li data-id="decide-one-level">One level only (no MLM chain) — confirm</li>
-      <li data-id="decide-payout-rail">Payout rail: HighLevel, Stripe Connect, or manual wire?</li>
-      <li data-id="decide-licensed-only">Licensed agents only, fees through brokerages — confirmed</li>
-      <li data-id="decide-payout-history">Transparency: show payout history on each invite link?</li>
-    </ul>
-  </div>
-</div>
-</section>
-
-
-<!-- 7. BUILD ORDER -->
+<!-- 6. BUILD ORDER -->
 <section class="track" data-group="steps">
-<h4>07 &middot; Build order</h4>
+<h4>06 &middot; Build order</h4>
 <h2>What Sam ships, in order.</h2>
 <ol style="max-width:72ch">
-  <li data-id="step-decisions"><b>Settle the legal, name and domain questions.</b> See Decide before launch. <span class="tag ask">DECIDE</span></li>
+  <li data-id="step-decisions"><b>Settle the legal, name and domain questions.</b> See the Questions tab. <span class="tag ask">DECIDE</span></li>
   <li data-id="step-supabase"><b>Stand up Supabase.</b> Create the tables above, enable RLS, and start the private agent data sync. <span class="tag build">BUILD</span></li>
   <li data-id="step-ghl-setup"><b>Set up GHL.</b> Sub-account, texting registration, fields, tags, pipeline, lead intake and follow-up. Start the texting registration early, because carriers have to approve it. <span class="tag build">BUILD</span></li>
   <li data-id="step-door-1"><b>Ship Door 1 (buyer/seller).</b> Door picker + gated form + <code>/submit</code> + lead into GHL. <span class="tag build">BUILD</span></li>
@@ -857,9 +834,9 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 </section>
 
 
-<!-- 8. DATA FLOW FROM EXISTING MAP -->
+<!-- 7. DATA FLOW FROM EXISTING MAP -->
 <section>
-<h4>08 &middot; How Reloopia reads the existing map</h4>
+<h4>07 &middot; How Reloopia reads the existing map</h4>
 <h2>Zero-copy of the agent roster.</h2>
 <p class="lede">The existing map keeps running untouched. The new project consumes its data live so every sheet update flows through automatically.</p>
 
@@ -878,6 +855,60 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <p>Result: when Gogo adds a new agent to her sheet, within 30 minutes they appear on both map.teamgogo.team <b>and</b> reloopia.com, and the gate works for them with no extra step.</p>
 </section>
 
+</div>
+
+<div id="panel-questions" role="tabpanel" aria-labelledby="tab-questions">
+<section class="track questions" data-group="decisions">
+<h2>Open questions for Gogo</h2>
+<p class="lede">Each question has a working answer so the build can keep moving. Every answer stays open until Gogo confirms or changes it. Where the broker or an attorney has to weigh in, the working answer is for building only. It does not clear that item to go live.</p>
+<div class="keys"><span class="need">Who else has to weigh in</span><span class="gate">Must be settled before launch</span></div>
+
+<h3 class="q-group">Site and launch</h3>
+<ul class="clean">
+  <li data-id="decide-launch-scope"><b>What does "launched" include?</b><span class="pick"><em>Working answer:</em> Everything through Phase 1C. Listings and the lender door come after launch.</span><small>Listings need an eXp license first, so waiting would hold up the rest.</small><span class="chips"></span></li>
+  <li data-id="decide-mi-broker"><b>Is the public site approved?</b><span class="pick"><em>Working answer:</em> Build it, but keep it closed to the public until the broker approves it in writing.</span><span class="chips"><span class="need">Needs the broker</span><span class="gate">Before launch</span></span></li>
+  <li data-id="decide-referral-states"><b>Which states can referrals go to?</b><span class="pick"><em>Working answer:</em> Build for every state on the map, with an on/off setting for each one. No state opens until the broker confirms it.</span><span class="chips"><span class="need">Needs the broker</span><span class="gate">Before launch</span></span></li>
+  <li data-id="decide-first-contact"><b>Who contacts the client in the first 24 hours?</b><span class="pick"><em>Working answer:</em> HQ does. The agent steps in once the referral agreement is signed.</span><small>Four signatures can take days, so the agent can't keep a 24-hour promise.</small><span class="chips"><span class="need">Needs the broker</span><span class="gate">Before launch</span></span></li>
+  <li data-id="decide-map-domain"><b>What happens to map.teamgogo.team?</b><span class="pick"><em>Working answer:</em> Keep it, and send visitors from the map to Reloopia.</span><small>The handoff recommends this.</small><span class="chips"></span></li>
+</ul>
+
+<h3 class="q-group">Form wording</h3>
+<ul class="clean">
+  <li data-id="decide-consent-text"><b>What does the consent checkbox say?</b><span class="pick"><em>Working answer:</em> Build with the current draft: "#teamgogo and the agent I'm matched with may contact me about my request by phone, text or email."</span><small>It still needs wording for automated texts and how to stop them.</small><span class="chips"><span class="need">Needs the broker</span><span class="need">Needs an attorney</span><span class="gate">Before launch</span></span></li>
+  <li data-id="decide-fee-disclosure"><b>What does the referral fee line say?</b><span class="pick"><em>Working answer:</em> Build with the current draft: "We are licensed real estate professionals. If you buy or sell with the agent we introduce, their brokerage pays us a referral fee."</span><span class="chips"><span class="need">Needs the broker</span><span class="gate">Before launch</span></span></li>
+</ul>
+
+<h3 class="q-group">Agreements and eXp</h3>
+<ul class="clean">
+  <li data-id="decide-exp-agreement"><b>Where do eXp agents sign the referral agreement?</b><span class="pick"><em>Working answer:</em> In eXp's Global Referral Platform only. GHL sends the messages around it.</span><small>eXp's own guidance points there.</small><span class="chips"><span class="need">Needs the broker</span><span class="gate">Before launch</span></span></li>
+  <li data-id="decide-outside-agreement"><b>What agreement do outside agents sign?</b><span class="pick"><em>Working answer:</em> The form the broker gives us, sent for signature from GHL. Build with a placeholder until then.</span><span class="chips"><span class="need">Needs the broker</span><span class="need">Needs an attorney</span><span class="gate">Before launch</span></span></li>
+  <li data-id="decide-ferny-exp-entry"><b>Who enters referrals in eXp?</b><span class="pick"><em>Working answer:</em> Gogo, until team access is confirmed.</span><span class="chips"><span class="need">Needs the broker</span></span></li>
+  <li data-id="decide-exp-api"><b>Can Reloopia fill in eXp's referral form by itself?</b><span class="pick"><em>Working answer:</em> Assume no. HQ uses the "Copy details for eXp" button.</span><small>No public connection is known.</small><span class="chips"><span class="need">Needs eXp</span></span></li>
+  <li data-id="decide-exp-email-parse"><b>Can we read signature status from eXp emails?</b><span class="pick"><em>Working answer:</em> Assume no. HQ marks each signature by hand.</span><small>Automatic reading can be added later.</small><span class="chips"><span class="need">Needs eXp</span></span></li>
+  <li data-id="decide-team-marketplace"><b>Can we post to our team only in eXp Marketplace?</b><span class="pick"><em>Working answer:</em> Assume no. Use a private team board inside Reloopia.</span><span class="chips"><span class="need">Needs eXp</span></span></li>
+  <li data-id="decide-landing-pages-beta"><b>Do we use eXp's Agent Landing Pages beta?</b><span class="pick"><em>Working answer:</em> Not now. Nothing in the plan depends on it.</span><span class="chips"></span></li>
+  <li data-id="decide-listhub-license"><b>Will eXp approve the listings feed?</b><span class="pick"><em>Working answer:</em> Hold all listings work until eXp says yes.</span><span class="chips"><span class="need">Needs eXp</span></span></li>
+</ul>
+
+<h3 class="q-group">Brand</h3>
+<ul class="clean">
+  <li data-id="decide-trademark"><b>Is the Reloopia name cleared?</b><span class="pick"><em>Working answer:</em> Build with Reloopia as the working name, kept in one setting so it can change.</span><span class="chips"><span class="need">Needs an attorney</span><span class="gate">Before launch</span></span></li>
+  <li data-id="decide-buy-domain"><b>Which web address do we use?</b><span class="pick"><em>Working answer:</em> reloopia.com, held in Gogo's company name.</span><span class="chips"><span class="gate">Before launch</span></span></li>
+  <li data-id="decide-founded-by"><b>Where does "Founded by Gogo Bethke" go?</b><span class="pick"><em>Working answer:</em> A small line under the logo and in the footer of every page.</span><span class="chips"><span class="need">Needs the broker</span><span class="gate">Before launch</span></span></li>
+</ul>
+
+<h3 class="q-group">Money</h3>
+<ul class="clean">
+  <li data-id="decide-override-base"><b>The 5% override on outside agent referrals: 5% of what?</b><span class="pick"><em>Working answer:</em> 5% of the commission, on top of the sending agent's fee. Kept as a setting so it can change.</span><small>Our documents don't say. They list it next to the 25% fee, which is a share of the commission.</small><span class="chips"><span class="need">Needs the broker</span><span class="need">Needs an attorney</span><span class="gate">Before launch</span></span></li>
+  <li data-id="decide-influence-20"><b>How much does Influence Share pay?</b><span class="pick"><em>Working answer:</em> 20% of the platform's cut. Track it, but pay nothing until it is cleared.</span><span class="chips"><span class="need">Needs the broker</span><span class="need">Needs an attorney</span><span class="gate">Before launch</span></span></li>
+  <li data-id="decide-one-level"><b>How many levels does Influence Share have?</b><span class="pick"><em>Working answer:</em> One. You earn only on agents you invited yourself.</span><span class="chips"><span class="need">Needs an attorney</span><span class="gate">Before launch</span></span></li>
+  <li data-id="decide-payout-rail"><b>How do Influence Share payouts go out?</b><span class="pick"><em>Working answer:</em> By hand, through each agent's brokerage. Automate later if the volume calls for it.</span><span class="chips"><span class="need">Needs the broker</span><span class="gate">Before launch</span></span></li>
+  <li data-id="decide-payout-history"><b>Can agents see their payout history?</b><span class="pick"><em>Working answer:</em> Yes. Each agent sees only their own invites and payouts.</span><span class="chips"></span></li>
+  <li data-id="decide-licensed-only"><b>Who can earn Influence Share?</b><span class="pick"><em>Answer:</em> Licensed agents only, with fees paid through brokerages.</span><span class="chips"></span></li>
+</ul>
+</section>
+</div>
+
 <p class="foot">Reloopia build dashboard &middot; prepared for Gogo, Sam, Kristy, Natalia &middot; December 29, 2026. Working name — pending trademark clearance.</p>
 
 </main>
@@ -885,7 +916,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 // To change an item or the current phase, edit reloopia-status.json. Colors, labels and bars all follow it.
 (async function(){
   const LABEL={done:"Done",in_progress:"In progress",blocked:"Blocked",not_started:"Not started"};
-  const GROUPS=[["steps","Build steps"],["build","Parts"],["ghl","GHL"],["decisions","Decisions"]];
+  const GROUPS=[["steps","Build steps"],["build","Parts"],["ghl","GHL"],["decisions","Questions"]];
   const date=document.getElementById("progress-date");
   try{
     const res=await fetch("reloopia-status.json",{cache:"no-cache"});
@@ -897,7 +928,8 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
       if(!item||!LABEL[item.status]){console.warn("No valid status for",li.dataset.id);return;}
       li.dataset.status=item.status;
       const state=document.createElement("span");
-      state.className="state";state.textContent=LABEL[item.status];li.append(" ",state);
+      state.className="state";state.textContent=LABEL[item.status];
+      if(li.closest(".questions")){const open=item.status!=="done";state.textContent=open?"Open for Gogo":"Answered";state.classList.toggle("open",open);}li.append(" ",state);
       if(item.phase){li.dataset.phase=item.phase;const p=document.createElement("span");p.className="in-phase";p.textContent=phaseName(item.phase);li.append(" ",p);}
       if(item.note){const n=document.createElement("span");n.className="state-note";n.textContent=item.note;li.append(n);}
     });
@@ -911,7 +943,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
       return stack;
     };
     const doneText=all=>count(all,"done")+" of "+all.length+" done";
-    // Build steps summarize the same work, so phases count parts, GHL items and decisions only.
+    // Build steps summarize the same work, so phases count parts, GHL items and questions only.
     const work=[...document.querySelectorAll('.track:not([data-group="steps"]) li[data-id]')];
     data.phases.forEach(p=>{
       const all=work.filter(li=>li.dataset.phase===p.id),now=p.id===data.current_phase;
@@ -928,10 +960,26 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
       cap.append(el("b","",name),el("span","",doneText(all)));
       box.append(cap,stackOf(all));document.getElementById("progress-bars").append(box);
     });
+    document.getElementById("open-count").textContent=document.querySelectorAll(".questions .state.open").length+" open";
     date.textContent="Updated "+data.updated;
   }catch(e){
     console.error(e);date.textContent="Status could not load. Refresh to try again.";
   }
+})();
+// Tabs. Add #questions to the address to open the Questions tab directly.
+(function(){
+  const tabs=[...document.querySelectorAll('[role="tab"]')];
+  const show=(tab,focus)=>{
+    document.getElementById("progress").hidden=tab.id!=="tab-build";
+    tabs.forEach(t=>{const on=t===tab;t.setAttribute("aria-selected",on);t.tabIndex=on?0:-1;document.getElementById(t.getAttribute("aria-controls")).hidden=!on;});
+    if(focus)tab.focus();
+  };
+  const fromHash=()=>show(document.getElementById(location.hash==="#questions"?"tab-questions":"tab-build"));
+  tabs.forEach((t,i)=>{
+    t.addEventListener("click",()=>{history.replaceState(null,"",t.id==="tab-questions"?"#questions":location.pathname+location.search);show(t);});
+    t.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){tabs[1-i].click();tabs[1-i].focus();}});
+  });
+  addEventListener("hashchange",fromHash);fromHash();
 })();
 </script>
 </body>

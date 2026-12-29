@@ -24,7 +24,7 @@
     "form-door-2": {"phase": "1C", "status": "not_started"},
     "form-door-3": {"phase": "1C", "status": "not_started"},
     "form-door-4-lender": {"phase": "3", "status": "not_started"},
-    "form-consent-copy": {"phase": "0", "status": "blocked", "note": "Waiting on the MI broker."},
+    "form-consent-copy": {"phase": "0", "status": "in_progress", "note": "Draft ready to build with. Needs broker approval before launch."},
     "form-success-screen": {"phase": "1A", "status": "not_started"},
     "portal-offer-card": {"phase": "1B", "status": "not_started"},
     "portal-my-referrals": {"phase": "1B", "status": "not_started"},
@@ -61,6 +61,7 @@
     "pipeline-geocode": {"status": "done"},
     "pipeline-agents-json": {"status": "done"},
     "pipeline-public-private-split": {"phase": "Launch", "status": "not_started"},
+    "pipeline-private-feed": {"phase": "0", "status": "done"},
     "pipeline-private-sync": {"phase": "0", "status": "not_started"},
     "pipeline-history-cleanup": {"phase": "Launch", "status": "not_started"},
     "ext-highlevel": {"phase": "1A", "status": "not_started", "note": "Account exists. Not wired to Reloopia yet."},
@@ -102,7 +103,7 @@
     "ghl-failure-alert": {"phase": "1B", "status": "not_started"},
     "ghl-door-3-agreement": {"phase": "1C", "status": "not_started"},
     "ghl-full-test": {"phase": "Launch", "status": "not_started"},
-    "decide-mi-broker": {"phase": "0", "status": "not_started"},
+    "decide-mi-broker": {"phase": "0", "status": "in_progress", "note": "Question list for the broker is drafted, not sent yet."},
     "decide-referral-states": {"phase": "0", "status": "not_started"},
     "decide-ferny-exp-entry": {"phase": "0", "status": "not_started"},
     "decide-outside-agreement": {"phase": "1C", "status": "not_started"},
@@ -134,6 +135,11 @@
     "step-influence-share": {"phase": "1C", "status": "not_started"},
     "step-map-switch": {"phase": "Launch", "status": "not_started"},
     "step-listings": {"phase": "2", "status": "blocked", "note": "Needs the eXp license first."},
-    "step-lender-door": {"phase": "3", "status": "not_started"}
+    "step-lender-door": {"phase": "3", "status": "not_started"},
+    "decide-launch-scope": {"phase": "0", "status": "not_started"},
+    "decide-first-contact": {"phase": "1A", "status": "not_started"},
+    "decide-fee-disclosure": {"phase": "0", "status": "not_started"},
+    "decide-exp-agreement": {"phase": "1B", "status": "not_started"},
+    "decide-override-base": {"phase": "1C", "status": "not_started"}
   }
 }
