@@ -73,8 +73,6 @@ ul.clean li{padding:4px 0}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
 th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);background:var(--pan)}
-.phase{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:99px;font-size:12px;font-weight:600;color:var(--mut);background:#fff}
-.phase::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--co)}
 .note{background:var(--pan);border-left:3px solid var(--co);padding:14px 18px;border-radius:0 8px 8px 0;margin:10px 0}
 .kv{display:grid;grid-template-columns:140px 1fr;gap:8px 20px;font-size:14px}
 .kv b{color:var(--ink)}
@@ -101,11 +99,20 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 .state-note{display:block;font-size:13px;color:var(--st)}
 .track .tag{background:#fff;color:var(--mut);border:1px solid var(--line);padding:1px 8px;font-size:11px}
 .progress{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-.progress .bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:12px}
+.progress .bars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 @media(max-width:860px){.progress .bars{grid-template-columns:1fr}}
 .progress .cap{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 .stack{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#e6e8ea;margin-top:6px}
 .stack i{background:var(--s)}
+.ph-row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 92px;gap:4px 18px;align-items:center;padding:9px 12px;border-radius:8px;font-size:14px}
+.ph-row small{display:block;font-size:13px}
+.ph-row .stack{margin:0}
+.ph-row .n{text-align:right}
+.ph-row.now{background:var(--cos)}
+.here{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;background:var(--cot);color:#fff;font-size:11px;font-weight:700;white-space:nowrap}
+#phases{margin:12px -12px 0}
+@media(max-width:860px){.ph-row{grid-template-columns:1fr 92px}.ph-row>div:first-child{grid-column:1/-1}}
+.in-phase{display:inline-block;margin-left:6px;font-size:12px;color:var(--mut);white-space:nowrap}
 .keys{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:14px}
 .keys span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--s);margin-right:6px}
 </style>
@@ -117,12 +124,8 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
     <span class="logo">Reloopia build dashboard</span>
     <h1 style="margin-top:14px">The referral gate on top of the #teamgogo map.</h1>
     <p class="sub">Neutral brand (working name: Reloopia). Founded by Gogo Bethke. Toll booth on 1,434 agents, 6 countries, 47 states. Four doors, one firewall: no signed referral, no contact info. Phase 2 adds a ListHub/IDX listings layer. Phase 3 opens a lender door.</p>
-    <div class="row" style="margin-top:18px">
-      <span class="phase">Phase 1 &middot; Referral gate</span>
-      <span class="phase" style="opacity:.5">Phase 2 &middot; Listings layer</span>
-      <span class="phase" style="opacity:.3">Phase 3 &middot; Lender leads</span>
-    </div>
-    <div class="progress" id="progress" aria-live="polite"><b>Build progress</b> <small id="progress-date">Loading status...</small>
+    <div class="progress" id="progress" aria-live="polite"><b id="progress-now">Build progress</b> <small id="progress-date">Loading status...</small>
+      <div id="phases"></div>
       <div class="bars" id="progress-bars"></div>
       <div class="keys"><span data-status="not_started">Not started</span><span data-status="in_progress">In progress</span><span data-status="blocked">Blocked</span><span data-status="done">Done</span></div>
     </div>
@@ -551,9 +554,9 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
   <li data-id="pipeline-sheet-action">Google Sheet → GitHub Action (already running :17 / :47) <span class="tag have">HAVE</span></li>
   <li data-id="pipeline-geocode"><code>scripts/geocode_v2.py</code> — zippopotam + Nominatim <span class="tag have">HAVE</span></li>
   <li data-id="pipeline-agents-json"><code>public/agents.json</code> — publicly served <span class="tag have">HAVE</span></li>
-  <li data-id="pipeline-public-private-split"><b>STRIP</b> phone + email from <code>public/agents.json</code> <span class="tag up">UPGRADE</span></li>
-  <li data-id="pipeline-private-sync">Write phone/email to Supabase <code>agents_private</code> instead <span class="tag build">BUILD</span></li>
-  <li data-id="pipeline-history-cleanup">Scrub historical git for leaked phones/emails <span class="tag build">BUILD</span></li>
+  <li data-id="pipeline-public-private-split">Split public and private agent data <span class="tag up">UPGRADE</span></li>
+  <li data-id="pipeline-private-sync">Sync agent contact details to Supabase <code>agents_private</code> <span class="tag build">BUILD</span></li>
+  <li data-id="pipeline-history-cleanup">Tidy up older data files <span class="tag build">BUILD</span></li>
 </ul>
 </div>
 
@@ -575,9 +578,95 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 </section>
 
 
-<!-- 3. UI WIREFRAMES -->
+<!-- 3. GHL BUILD -->
+<section class="track" data-group="ghl">
+<h4>03 &middot; GHL build</h4>
+<h2>Every message and follow-up runs in GHL.</h2>
+<p class="lede">The form sends the lead to GHL. GHL tags it, follows up and alerts the team.</p>
+
+<div class="grid cols-2">
+
+<div class="card">
+<h3>Setup</h3>
+<p class="m">The base everything else runs on.</p>
+<ul class="clean">
+  <li data-id="ghl-subaccount">Pick the GHL sub-account Reloopia leads land in (confirm with Sam)</li>
+  <li data-id="ghl-texting">Texting number, with carrier registration covering Reloopia messages</li>
+  <li data-id="ghl-email-domain">Sending email address and domain for Reloopia</li>
+  <li data-id="ghl-fields">Custom fields: door, side, price, timeline, matched agent, referral ID</li>
+  <li data-id="ghl-tags">Tag list: one per door, stage and source</li>
+  <li data-id="ghl-pipeline">Pipeline: Offered → Accepted → Signing → Introduced → Contract → Paid</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Lead intake</h3>
+<p class="m">From the form into GHL, hands off.</p>
+<ul class="clean">
+  <li data-id="ghl-form-to-contact">Form submission creates or updates the GHL contact, no duplicates</li>
+  <li data-id="ghl-auto-tag">Tag each lead by door, side and source</li>
+  <li data-id="ghl-create-opportunity">Open a pipeline card for each referral</li>
+  <li data-id="ghl-consent-log">Save text and email permission on the contact</li>
+  <li data-id="ghl-manychat-source">Carry the Instagram and ManyChat source over from door links</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Client messages</h3>
+<p class="m">What buyers and sellers get.</p>
+<ul class="clean">
+  <li data-id="ghl-lead-confirmation">Instant confirmation by text and email</li>
+  <li data-id="ghl-lead-follow-up">Follow-up sequence that stops when the client replies</li>
+  <li data-id="ghl-opt-out">STOP handling and quiet hours on every sequence</li>
+  <li data-id="ghl-intro">Introduction message to client and agent after signing</li>
+  <li data-id="ghl-client-check-in">Check-ins until closing</li>
+  <li data-id="ghl-long-nurture">Long-term nurture for clients who are not ready yet</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Agent messages</h3>
+<p class="m">What the receiving and referring agents get.</p>
+<ul class="clean">
+  <li data-id="ghl-agent-offer">Offer text with the accept or pass link</li>
+  <li data-id="ghl-agent-timer-reminder">Reminder before the 2-hour timer runs out</li>
+  <li data-id="ghl-agent-expired">Notice when an offer expires and moves on</li>
+  <li data-id="ghl-signature-reminder">Signature reminders until all four are in</li>
+  <li data-id="ghl-agent-status-updates">Status updates to the agent who sent the referral</li>
+  <li data-id="ghl-outside-recruiting">Follow-up sequence for outside agents open to joining</li>
+  <li data-id="ghl-influence-invites">Influence Share invite and payout messages</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>HQ alerts</h3>
+<p class="m">What Natalia and the team get.</p>
+<ul class="clean">
+  <li data-id="ghl-alert-new-lead">New lead alert</li>
+  <li data-id="ghl-alert-client-reply">Client replied and needs a person</li>
+  <li data-id="ghl-alert-no-accept">No agent accepted</li>
+  <li data-id="ghl-alert-stuck-signature">Signature is stuck</li>
+</ul>
+</div>
+
+<div class="card">
+<h3>Connections and testing</h3>
+<p class="m">GHL and Reloopia stay in step.</p>
+<ul class="clean">
+  <li data-id="ghl-sync-back">Send GHL replies and status changes back to Reloopia</li>
+  <li data-id="ghl-failure-alert">Alert when an automation fails, so no lead gets lost</li>
+  <li data-id="ghl-door-3-agreement">Outside agent referral agreement, sent and signed in GHL</li>
+  <li data-id="ghl-full-test">Test every automation from each door before launch</li>
+</ul>
+</div>
+
+</div>
+</section>
+
+
+<!-- 4. UI WIREFRAMES -->
 <section>
-<h4>03 &middot; UI mockups</h4>
+<h4>04 &middot; UI mockups</h4>
 <h2>What each screen looks like.</h2>
 <p class="lede">Low-fidelity. The real design borrows the map's existing coral + white + pale blue system.</p>
 
@@ -675,9 +764,9 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 </section>
 
 
-<!-- 4. END-TO-END FLOW -->
+<!-- 5. END-TO-END FLOW -->
 <section>
-<h4>04 &middot; End-to-end flow</h4>
+<h4>05 &middot; End-to-end flow</h4>
 <h2>Door 1 walkthrough, step by step.</h2>
 
 <ol style="padding-left:22px">
@@ -697,9 +786,9 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 </section>
 
 
-<!-- 5. OPEN QUESTIONS -->
+<!-- 6. OPEN QUESTIONS -->
 <section class="track" data-group="decisions">
-<h4>05 &middot; Decide before launch</h4>
+<h4>06 &middot; Decide before launch</h4>
 <h2>Blockers that aren't code.</h2>
 <div class="grid cols-2">
   <div class="card">
@@ -745,29 +834,32 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 </section>
 
 
-<!-- 6. BUILD ORDER -->
+<!-- 7. BUILD ORDER -->
 <section class="track" data-group="steps">
-<h4>06 &middot; Build order</h4>
+<h4>07 &middot; Build order</h4>
 <h2>What Sam ships, in order.</h2>
-<ol style="padding-left:22px;max-width:72ch">
-  <li data-id="step-01-public-private-split" style="padding:8px 0"><b>Strip phones + emails from the public map.</b> Repoint the geocode pipeline to write them into Supabase <code>agents_private</code>. Scrub historical git for leaks. <span class="tag up">UPGRADE</span></li>
-  <li data-id="step-02-supabase" style="padding:8px 0"><b>Stand up Supabase.</b> Create the tables above. Enable RLS. Add magic-link auth. <span class="tag build">BUILD</span></li>
-  <li data-id="step-03-agent-portal" style="padding:8px 0"><b>Build the agent portal skeleton.</b> Magic-link login + profile + opt-in with 25% consent. <span class="tag build">BUILD</span></li>
-  <li data-id="step-04-door-1" style="padding:8px 0"><b>Ship Door 1 (buyer/seller) end-to-end.</b> Door picker + gated form + <code>/submit</code> + HighLevel offer SMS + 2h timer + rollover. <span class="tag build">BUILD</span></li>
-  <li data-id="step-05-hq-dashboard" style="padding:8px 0"><b>Build HQ dashboard.</b> Queue, detail, copy-to-eXp button, nudge, manual rollover. <span class="tag build">BUILD</span></li>
-  <li data-id="step-06-ten-referrals" style="padding:8px 0"><b>Run 10 real referrals end-to-end.</b> Fix what slows them down.</li>
-  <li data-id="step-07-doors-2-3-team-board" style="padding:8px 0"><b>Add team board, Door 2, Door 3.</b> Leaderboard + recruiting list. <span class="tag build">BUILD</span></li>
-  <li data-id="step-08-influence-share" style="padding:8px 0"><b>Ship Influence Share.</b> Invite codes, tracked signups, ledger, payouts. <span class="tag build">BUILD</span></li>
-  <li data-id="step-09-ga4-clarity" style="padding:8px 0"><b>Add GA4 + Clarity.</b> Public pages only, form fields masked. <span class="tag build">BUILD</span></li>
-  <li data-id="step-10-listings" style="padding:8px 0"><b>Phase 2:</b> listings feed via ListHub/IDX (needs eXp license first).</li>
-  <li data-id="step-11-lender-door" style="padding:8px 0"><b>Phase 3:</b> lender door.</li>
+<ol style="max-width:72ch">
+  <li data-id="step-decisions"><b>Settle the legal, name and domain questions.</b> See Decide before launch. <span class="tag ask">DECIDE</span></li>
+  <li data-id="step-supabase"><b>Stand up Supabase.</b> Create the tables above, enable RLS, and start the private agent data sync. <span class="tag build">BUILD</span></li>
+  <li data-id="step-ghl-setup"><b>Set up GHL.</b> Sub-account, texting registration, fields, tags, pipeline, lead intake and follow-up. Start the texting registration early, because carriers have to approve it. <span class="tag build">BUILD</span></li>
+  <li data-id="step-door-1"><b>Ship Door 1 (buyer/seller).</b> Door picker + gated form + <code>/submit</code> + lead into GHL. <span class="tag build">BUILD</span></li>
+  <li data-id="step-hq-dashboard"><b>Build HQ dashboard.</b> Queue, detail, copy-to-eXp button, matching by hand. <span class="tag build">BUILD</span></li>
+  <li data-id="step-ga4-clarity"><b>Add GA4 + Clarity.</b> Public pages only, form fields masked. <span class="tag build">BUILD</span></li>
+  <li data-id="step-agent-portal"><b>Build the agent portal.</b> Magic-link login + profile + opt-in with 25% consent + accept or pass. <span class="tag build">BUILD</span></li>
+  <li data-id="step-automate"><b>Automate offers and signatures.</b> GHL offer texts + 2h timer + rollover + signature tracking. <span class="tag build">BUILD</span></li>
+  <li data-id="step-ten-referrals"><b>Run 10 real referrals end-to-end.</b> Fix what slows them down. </li>
+  <li data-id="step-doors-2-3"><b>Add team board, Door 2, Door 3.</b> Leaderboard + recruiting list. <span class="tag build">BUILD</span></li>
+  <li data-id="step-influence-share"><b>Ship Influence Share.</b> Invite codes, tracked signups, ledger, payouts. <span class="tag build">BUILD</span></li>
+  <li data-id="step-map-switch"><b>Switch the public map over.</b> Contact goes through Reloopia, and every map agent gets a "Connect me" button. Nothing changes on the map before this. <span class="tag up">UPGRADE</span></li>
+  <li data-id="step-listings"><b>Add the listings feed.</b> ListHub/IDX. <span class="tag build">BUILD</span></li>
+  <li data-id="step-lender-door"><b>Open the lender door.</b>  <span class="tag build">BUILD</span></li>
 </ol>
 </section>
 
 
-<!-- 7. DATA FLOW FROM EXISTING MAP -->
+<!-- 8. DATA FLOW FROM EXISTING MAP -->
 <section>
-<h4>07 &middot; How Reloopia reads the existing map</h4>
+<h4>08 &middot; How Reloopia reads the existing map</h4>
 <h2>Zero-copy of the agent roster.</h2>
 <p class="lede">The existing map keeps running untouched. The new project consumes its data live so every sheet update flows through automatically.</p>
 
@@ -790,35 +882,51 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 
 </main>
 <script>
-// To change an item, edit its line in reloopia-status.json. Colors, labels and bars all follow it.
+// To change an item or the current phase, edit reloopia-status.json. Colors, labels and bars all follow it.
 (async function(){
   const LABEL={done:"Done",in_progress:"In progress",blocked:"Blocked",not_started:"Not started"};
-  const GROUPS=[["steps","Build steps"],["build","Parts"],["decisions","Decisions"]];
+  const GROUPS=[["steps","Build steps"],["build","Parts"],["ghl","GHL"],["decisions","Decisions"]];
   const date=document.getElementById("progress-date");
   try{
     const res=await fetch("reloopia-status.json",{cache:"no-cache"});
     if(!res.ok)throw new Error("HTTP "+res.status);
     const data=await res.json();
+    const phaseName=id=>id==="Launch"?"Launch":"Phase "+id;
     document.querySelectorAll("li[data-id]").forEach(li=>{
       const item=data.items[li.dataset.id];
       if(!item||!LABEL[item.status]){console.warn("No valid status for",li.dataset.id);return;}
       li.dataset.status=item.status;
       const state=document.createElement("span");
       state.className="state";state.textContent=LABEL[item.status];li.append(" ",state);
+      if(item.phase){li.dataset.phase=item.phase;const p=document.createElement("span");p.className="in-phase";p.textContent=phaseName(item.phase);li.append(" ",p);}
       if(item.note){const n=document.createElement("span");n.className="state-note";n.textContent=item.note;li.append(n);}
     });
-    const bars=document.getElementById("progress-bars");
+    const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
+    const count=(all,st)=>all.filter(li=>li.dataset.status===st).length;
+    const stackOf=all=>{
+      const stack=el("div","stack");
+      ["done","in_progress","blocked"].forEach(st=>{
+        const seg=el("i");seg.dataset.status=st;seg.style.width=(all.length?count(all,st)/all.length*100:0)+"%";stack.append(seg);
+      });
+      return stack;
+    };
+    const doneText=all=>count(all,"done")+" of "+all.length+" done";
+    // Build steps summarize the same work, so phases count parts, GHL items and decisions only.
+    const work=[...document.querySelectorAll('.track:not([data-group="steps"]) li[data-id]')];
+    data.phases.forEach(p=>{
+      const all=work.filter(li=>li.dataset.phase===p.id),now=p.id===data.current_phase;
+      const row=el("div","ph-row"+(now?" now":"")),name=el("div"),title=phaseName(p.id)+" \u00b7 "+p.name;
+      name.append(el("b","",title));
+      if(now){name.append(el("span","here","We are here"));document.getElementById("progress-now").textContent="We are in "+title;}
+      name.append(el("small","",p.goal));
+      row.append(name,stackOf(all),el("span","n",doneText(all)));
+      document.getElementById("phases").append(row);
+    });
     GROUPS.forEach(([key,name])=>{
       const all=[...document.querySelectorAll('[data-group="'+key+'"] li[data-id]')];
-      const count=s=>all.filter(li=>li.dataset.status===s).length;
-      const box=document.createElement("div"),cap=document.createElement("div"),stack=document.createElement("div");
-      cap.className="cap";stack.className="stack";
-      const b=document.createElement("b"),t=document.createElement("span");
-      b.textContent=name;t.textContent=count("done")+" of "+all.length+" done";cap.append(b,t);
-      ["done","in_progress","blocked"].forEach(s=>{
-        const i=document.createElement("i");i.dataset.status=s;i.style.width=count(s)/all.length*100+"%";stack.append(i);
-      });
-      box.append(cap,stack);bars.append(box);
+      const box=el("div"),cap=el("div","cap");
+      cap.append(el("b","",name),el("span","",doneText(all)));
+      box.append(cap,stackOf(all));document.getElementById("progress-bars").append(box);
     });
     date.textContent="Updated "+data.updated;
   }catch(e){
