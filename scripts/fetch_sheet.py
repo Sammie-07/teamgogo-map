@@ -2,12 +2,9 @@
 """
 Download the active-agents tab as CSV into agents-source.csv.
 
-Private mode: when SHEET_FEED_URL and SHEET_FEED_TOKEN are set (GitHub Actions
-secrets), fetch from the Apps Script feed in scripts/sheet_feed.gs.
-Otherwise use the legacy link in LEGACY_SHEET_CSV_URL.
-
-If private mode is on and the feed fails, this exits non-zero instead of using
-the legacy link, so a broken feed is visible. The map keeps its last good data.
+Reads from the Apps Script feed in scripts/sheet_feed.gs, using the GitHub
+Actions secrets SHEET_FEED_URL and SHEET_FEED_TOKEN. There is no other source:
+if the feed fails, this exits non-zero and the map keeps its last good data.
 
 Logs carry row counts only, never cell contents.
 """
@@ -18,8 +15,8 @@ OUT = os.path.join(ROOT, "agents-source.csv")
 TIMEOUT = 50
 
 
-def download(url, token=None):
-    data = urllib.parse.urlencode({"token": token}).encode() if token else None
+def download(url, token):
+    data = urllib.parse.urlencode({"token": token}).encode()
     for attempt in range(2):
         try:
             # urllib follows Apps Script's redirect to the response body.
@@ -46,19 +43,11 @@ def count_agents(text):
 def main():
     feed = os.environ.get("SHEET_FEED_URL", "").strip()
     token = os.environ.get("SHEET_FEED_TOKEN", "").strip()
-    legacy = os.environ.get("LEGACY_SHEET_CSV_URL", "").strip()
+    if not feed or not token:
+        sys.exit("Set both SHEET_FEED_URL and SHEET_FEED_TOKEN.")
 
-    if bool(feed) != bool(token):
-        sys.exit("Set both SHEET_FEED_URL and SHEET_FEED_TOKEN, or neither.")
-    if feed:
-        print("Source: private feed")
-        text = download(feed, token)
-    elif legacy:
-        print("Source: legacy link")
-        text = download(legacy)
-    else:
-        sys.exit("No sheet source configured.")
-
+    print("Source: private feed")
+    text = download(feed, token)
     if text is None:
         sys.exit("Could not download the sheet.")
     n = count_agents(text)
