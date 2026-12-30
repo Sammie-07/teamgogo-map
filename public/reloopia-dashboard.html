@@ -143,6 +143,16 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 .sheet li[data-answer=approve]{border-left-color:var(--have);background:#f3f9f4}
 .sheet li[data-answer=change]{border-left-color:#e0a100;background:#fffaf0}
 .sheet li small{display:block;margin-top:2px}
+.facts{margin:10px 0 0;font-size:15px}
+.facts dt{font-weight:700;margin-top:10px}
+.facts dd{margin:1px 0 0;color:#3d3d3d}
+.sheet .pick{margin-top:12px;padding:8px 12px;border-radius:8px;background:var(--pan)}
+.sheet li>b{font-size:17px}
+.basics{max-width:860px;margin-top:20px;border:1px solid var(--line);border-radius:12px;background:var(--pan);padding:4px 18px}
+.basics summary{font-weight:700;font-size:17px;padding:12px 0;cursor:pointer}
+.basics summary:focus-visible{outline:2px solid var(--cot);outline-offset:2px}
+.basics p{margin-bottom:12px}
+.basics .facts{margin-bottom:16px}
 .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .act{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:8px 16px;border:1px solid #8b8b8b;border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
 .act:hover{background:var(--pan)}
@@ -887,7 +897,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <div id="panel-questions" role="tabpanel" aria-labelledby="tab-questions">
 <section class="track questions" data-group="decisions">
 <h2>Open questions</h2>
-<p class="lede">Each question has a working answer so the build can keep moving. Every answer stays open until Gogo confirms or changes it. Where the broker or an attorney has to weigh in, the working answer is for building only. It does not clear that item to go live.</p>
+<p class="lede">Each question has a working answer so the build can keep moving. Every answer stays open until Gogo confirms or changes it. Where the broker or an attorney has to weigh in, the working answer is for building only. It does not clear that item to go live. The Decision sheet tab explains each question in full.</p>
 <div class="keys"><span class="need">Who else has to weigh in</span><span class="gate">Must be settled before launch</span></div>
 
 <h3 class="q-group">Site and launch</h3>
@@ -952,7 +962,20 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <div id="panel-decisions" role="tabpanel" aria-labelledby="tab-decisions" hidden>
 <section class="sheet">
 <h2>Decision sheet for Gogo</h2>
-<p class="lede">Approve our pick or change it. When you are done, copy your answers and send them to the team. Nothing is sent from this page. Your answers stay in this browser, so finish on the same device you started on.</p>
+<p class="lede">Each question says what it is about, what changes with each choice, and what we need from you. Approve our pick or change it. When you are done, copy your answers and send them to the team. Nothing is sent from this page. Your answers stay in this browser, so finish on the same device you started on.</p>
+<details class="basics" open>
+<summary>New here? How Reloopia works</summary>
+<p>Reloopia is a referral site built on the #teamgogo agent map. A person asks for an agent, we match them, and the agent accepts. Contact details stay hidden until the referral agreement is signed. When the home closes, a referral fee is paid.</p>
+<dl class="facts">
+<dt>Doors</dt><dd>The entrances to the site, one for each kind of visitor: buyer or seller, eXp agent, agent at another brokerage, and later lenders.</dd>
+<dt>What the platform earns</dt><dd>Buyer or seller: 25% of the agent's commission. eXp agent sending a client: nothing, they keep their fee. Agent at another brokerage sending a client: a 5% override on top of that agent's own fee.</dd>
+<dt>Our money example</dt><dd>A $500,000 home with a 3% commission, so $15,000. A 25% referral fee on that is $3,750. Real commissions vary, and eXp's split comes out of our side.</dd>
+<dt>Influence Share</dt><dd>A reward for agents who invite other agents. The inviter gets part of what the platform earns when someone they invited closes a referral.</dd>
+<dt>HQ</dt><dd>Our office team, and the private screen they use to follow each referral.</dd>
+<dt>GHL</dt><dd>HighLevel, the system that sends our texts and emails.</dd>
+<dt>The broker</dt><dd>eXp's Michigan broker, who is responsible for how Gogo's license is used.</dd>
+</dl>
+</details>
 <div id="sheet-groups"><p>Loading the questions...</p></div>
 <div class="sheet-bar" id="sheet-bar" hidden>
   <div><b id="sheet-count" role="status"></b><small id="sheet-hint"></small></div>
@@ -1020,7 +1043,208 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
     console.error(e);document.getElementById("sheet-groups").textContent="The questions could not load. Refresh to try again.";date.textContent="Status could not load. Refresh to try again.";
   }
 })();
-// Decision sheet. It is built from the open items on the Questions tab, so edit questions and picks there only.
+// Decision sheet. It is built from the open items on the Questions tab, so edit questions and picks there. The background is in CONTEXT.
+// Background for each question: what it is about, what changes with each choice, why we picked this, what we need.
+const CONTEXT={
+  "decide-buy-domain": [
+    "The site needs its own web address, printed on every link, post and email. \"Reloopia\" is the working name, and the address has not been bought yet.",
+    "The company that buys the address controls it. If a person or a contractor buys it instead, moving it later takes extra steps. If the name changes after the trademark check, we would need a different address.",
+    "It matches the name exactly, and holding it in the company's name keeps the brand asset with the company.",
+    "Approve the address and tell us which company should own it, or give us another address. After that, someone has to buy it. We have not checked its price or whether it is still for sale."
+  ],
+  "decide-mi-broker": [
+    "Gogo's real estate license sits under eXp's Michigan broker, who is responsible for how the license is used in public. Reloopia is a public site that collects buyers and sellers and earns referral fees, so the broker has to agree to it.",
+    "With written approval, we can open the site. Without it, everything stays a private build that only the team can see. If the broker wants changes, it is cheaper to hear them before launch.",
+    "Building in private risks nothing, and written approval protects the license if anyone asks later.",
+    "From you: a yes to keep building in private, then send the broker the question list. From the broker: a written yes, a no, or a list of changes."
+  ],
+  "decide-referral-states": [
+    "A referral means sending a client to an agent and earning a fee when they close. The map has agents in most US states, but Gogo's active license is in Michigan. Each state has its own rules on who can be paid for a referral.",
+    "Example: a buyer in New York asks for an agent. If New York is on, we match them and a fee can be earned. If it is off, that request can't become a paid referral. The more states the broker confirms, the more of the map we can use.",
+    "An on/off setting per state lets us build once and open each state the day it is confirmed.",
+    "From you: a yes to building it this way. From the broker: a list of states that are fine, states that are not, and any that need a step first."
+  ],
+  "decide-florida": [
+    "Gogo's license is in Michigan, but some of the work happens from Florida. Florida may have its own rules for real estate work done from inside the state, even when the client and the home are somewhere else. We don't know yet whether they apply.",
+    "If nothing extra is needed, the plan stands. If something is, it could mean a Florida license or a different setup before any fee is earned from there.",
+    "This is a legal question, so we should not guess. Nothing earns money while it is open.",
+    "From you: a yes to wait for the answer. From the broker or an attorney: whether Florida requires anything, and what."
+  ],
+  "decide-other-countries": [
+    "The roster includes agents outside the US. eXp's referral agreement covers eXp agents in different countries where eXp operates, but each country has its own licensing and payment rules.",
+    "US only: a buyer looking abroad can't be matched through the site yet. Countries open: more referrals are possible, with more rules to check and payments across borders.",
+    "Starting with one country keeps launch simple. Each new country is a switch, so nothing has to be rebuilt.",
+    "From you: a yes to US only at launch, or the countries you want first. From the broker: which countries are fine and what changes for them."
+  ],
+  "decide-other-state-brokers": [
+    "Every eXp agent works under a broker for their own state. Reloopia would show agents from many states on a site run under a Michigan license.",
+    "If Michigan's approval covers everyone, all agents can appear at launch. If each state's broker has to agree, agents appear state by state, and launch is slower.",
+    "One approval is the simplest reading, so we build for it. We keep agents off the public site until it is confirmed, in case it is wrong.",
+    "From you: a yes to building on that assumption. From the broker: whether the Michigan approval is enough, or who else has to approve."
+  ],
+  "decide-consent-text": [
+    "Before a buyer or seller sends the form, they tick a box that says who may contact them and how. That tick is our proof of permission to call, text and email.",
+    "Weak wording could leave us texting people without valid permission. Wording that is too long can put people off finishing the form.",
+    "The draft is short and names both sides who will contact the client. It is a starting point for the broker to edit, not final legal text.",
+    "From you: a yes to the draft, or your edits. From the broker and an attorney: approved wording, or their own."
+  ],
+  "decide-fee-disclosure": [
+    "When a client uses an agent we introduced, that agent's brokerage pays a referral fee out of its commission. This line on the form tells the client so. For example, a 25% fee on a $15,000 commission is $3,750.",
+    "Shown clearly, the client knows from the start how we are paid. Left out or vague, it can become a complaint or a compliance problem later.",
+    "It says who pays and when, in two plain sentences. The broker may want it to name eXp Realty as the one receiving the fee.",
+    "From you: a yes to the draft, or your edits. From the broker: approved wording."
+  ],
+  "decide-automated-consent": [
+    "Some texts and emails will go out by themselves: a confirmation, reminders and follow-ups over time. US rules for automated texts are stricter than for a personal message, and the draft checkbox doesn't mention automation yet.",
+    "With the right wording, follow-up can run by itself. Without it, someone on the team has to send messages by hand, or we risk penalties that the law counts per message.",
+    "The three lines cover what people most need to know: messages are automated, how to stop them, and that agreeing is optional.",
+    "From you: a yes to adding the three lines. From the broker and an attorney: the exact wording that holds up in every state we serve."
+  ],
+  "decide-page-disclosures": [
+    "Real estate advertising usually has to show which brokerage is behind it. That applies to our pages and to each agent's card, the small box with a first name, last initial and city.",
+    "This changes the design of every page. If eXp Realty's name has to be as large as Gogo's, the header and footer need room for it.",
+    "It is the strictest version we expect. Taking something off later is easier than adding it to every page.",
+    "From you: a yes to the design with these on it. From the broker: exactly what has to show, where, and how large."
+  ],
+  "decide-trademark": [
+    "A trademark check tells us whether another business already uses Reloopia or something close to it. The check is still pending.",
+    "If the name is clear, we can buy the address, design the logo and announce it. If not, we pick a new name. Changing it now costs little. Changing it after launch means new links, a new logo and new posts.",
+    "The name lives in one setting, so the build can go on without betting on the result.",
+    "From you: a yes to keep using it as a working name, plus who is running the check and when they expect an answer. From the attorney: clear or not clear."
+  ],
+  "decide-name-approval": [
+    "This is separate from the trademark. eXp's policy says advertising under a name other than your legal name needs approval from the State Broker. Michigan may also want the name registered as an assumed name, which is a public record of who is behind it.",
+    "If approved, the site can carry the Reloopia name. If not, it may have to run under Gogo's or #teamgogo's name, which changes the neutral brand idea.",
+    "Assuming approval is needed is the safe reading. We would rather ask than undo a launch.",
+    "From you: a yes to ask. From the broker: whether the name is approved, and whether it has to be registered first."
+  ],
+  "decide-first-contact": [
+    "The form tells clients someone will be in touch within 24 hours. The plan also keeps the agent's and client's contact details hidden until four people have signed the referral agreement, which can take days. An agent can't call a client whose number they can't see.",
+    "HQ calls first: the client hears from someone fast, and the office does more work. The agent calls first: less work for us, but details would have to be released before the agreement is signed.",
+    "HQ, our office team, already has the client's details, so the 24-hour promise can be kept without breaking the signature rule.",
+    "From you: a yes to HQ making the first contact, or who should. From the broker: whether that person needs a license."
+  ],
+  "decide-unlicensed-line": [
+    "Some people on the team don't hold a real estate license. States limit what they can do with clients, and helping choose an agent may count as licensed work.",
+    "Strict line: a licensed person has to approve every match, which can slow things down. Looser line: the office team can run a referral from start to finish.",
+    "It is the strictest reading, so nothing has to be undone if the broker agrees with it. If the broker allows more, we loosen it.",
+    "From you: a yes, and who the licensed person approving matches will be. From the broker: what someone without a license may and may not do."
+  ],
+  "decide-exp-agreement": [
+    "When both agents are with eXp, a signed agreement decides who gets paid. eXp has an official one in its Global Referral Platform, eXp's own system for referrals. Our earlier plan mentioned sending an agreement from GHL (HighLevel), the system we use for texts and emails.",
+    "eXp only: one official agreement, but the team has to enter each referral there. A second agreement in GHL: faster to automate, with a risk of two documents that don't match.",
+    "eXp's own guidance sends every referral between eXp agents through its toolkit. GHL still sends the reminders.",
+    "From you: a yes to using only eXp's agreement for eXp agents. From the broker: confirmation that nothing else is needed."
+  ],
+  "decide-signatures-first": [
+    "Four people sign a referral agreement: the sending agent, the receiving agent, and a broker for each side. eXp's form says it isn't binding until all four have signed. This rule is the heart of the site: no signed referral, no contact details.",
+    "Wait for all four: the fee is protected, but a client could wait days to speak to their agent. Release earlier, for example after both agents sign: faster for the client, but the fee isn't protected yet.",
+    "It protects the fee. HQ stays in touch with the client during the wait.",
+    "From you: a yes to all four, or the point where details should unlock. From the broker: whether the client and agent may talk before the last signature."
+  ],
+  "decide-outside-agreement": [
+    "An outside agent is one at another brokerage, not eXp. When they send us a client, eXp's internal agreement isn't meant for it. eXp handles these referrals separately, so a different form is needed.",
+    "With an approved form, outside agents can send us clients and everyone's fee is in writing. Without one, that door stays closed. Buyers, sellers and eXp agents aren't affected.",
+    "The broker's own form is the one most likely to be accepted. A placeholder lets us build the signing steps now.",
+    "From you: a yes to wait for the broker's form. From the broker and an attorney: the form, who signs for eXp, and whether we can send it for signature from GHL."
+  ],
+  "decide-founded-by": [
+    "Reloopia is meant to be a neutral brand, so agents outside #teamgogo feel comfortable using it. \"Founded by Gogo Bethke\" still connects it to the name people know and trust.",
+    "Small and on every page: the link to Gogo is clear and the brand stays neutral. Large or in the main headline: more recognition, but it looks like a #teamgogo site. Only on an About page: the most neutral, and easy to miss.",
+    "It keeps both the trust and the neutral look.",
+    "From you: a yes, or where you want it. From the broker: whether the line is fine and whether eXp Realty has to appear next to it."
+  ],
+  "decide-override-base": [
+    "An override is a small extra share the platform earns when an agent at another brokerage sends a client to one of our agents through the site. The plan says 5% but never says 5% of what.",
+    "On a $15,000 commission where the sending agent gets 25% ($3,750): 5% of the commission is $750 to us. 5% of the referral fee is $187.50. With our pick, the receiving agent keeps $10,500 instead of $11,250.",
+    "The plan lists the 5% next to the 25% fee, which is a share of the commission, so we read both the same way.",
+    "From you: 5% of the commission, 5% of the referral fee, or another number. From the broker and an attorney: whether we can take it, what we must do to earn it, and who pays it."
+  ],
+  "decide-fee-path": [
+    "Referral fees have to go to a licensed brokerage, not straight to a person or a website. The company that owns Reloopia is not assumed to be a licensed brokerage.",
+    "Through eXp: it follows eXp's policy, and eXp says referral fees from outside brokerages fall under its split and cap rules, so Gogo may not receive the full amount. To the Reloopia company: only possible if the broker says it is allowed.",
+    "eXp's policy says compensation is paid to eXp first. It is the route least likely to cause a problem.",
+    "From you: a yes to eXp first. From the broker: confirmation, how the split applies, and whether the company can receive any of it."
+  ],
+  "decide-respa": [
+    "RESPA is a federal law that limits paying people for sending real estate business. It allows referral fees between licensed agents and brokers in some cases. Two of our ideas need checking against it: the 5% override, and Influence Share, which pays 20% of our cut to the agent who invited another agent.",
+    "If both fit, we can switch the payments on. If one doesn't, we change it or drop it. The 25% fee on buyers and sellers is not part of this question.",
+    "Tracking what would be owed costs nothing. Paying before it is cleared is the risk.",
+    "From you: a yes to pay nothing until it is cleared. From an attorney: a clear answer on each of the two."
+  ],
+  "decide-influence-20": [
+    "Influence Share rewards agents for bringing other agents in. Each agent gets an invite link. When someone they invited closes a referral from the site, the inviter earns part of the platform's cut. It never comes out of the other agent's fee.",
+    "On a $15,000 commission from a buyer or seller, our 25% is $3,750, and 20% of that is $750 to the inviter. On an outside referral our 5% is $750, so the inviter gets $150. On a referral from an eXp agent we take nothing, so the inviter gets nothing. These are before eXp's split.",
+    "20% is the number in the original plan. Some of our notes call it confirmed and others call it a proposal, so we need one answer.",
+    "From you: 20%, or another number. From the broker and an attorney: whether we can pay it, and whether eXp allows it next to its own revenue share."
+  ],
+  "decide-one-level": [
+    "Influence Share pays an agent when someone they invited closes a referral. Levels decide how far that goes. One level pays only for people you invited yourself. Two levels would also pay for people they invited.",
+    "Example: Agent A invites B, and B invites C. When C closes, one level pays only B. Two levels would pay A as well, out of the same platform cut.",
+    "One level is simpler to explain and pay. More levels start to look like multi-level marketing and bring more legal questions.",
+    "From you: one level, or more. From an attorney: whether one level is fine."
+  ],
+  "decide-payout-rail": [
+    "Once Influence Share is cleared, the money has to reach the agents who earned it. Agents are normally paid through their brokerage, not directly.",
+    "By hand: someone checks each payment, which is fine for a few a month. Automatic, through a service such as Stripe: faster at volume, but it takes setup and may not fit the rule that fees go through brokerages.",
+    "The first payouts will be few, and checking each one by hand catches mistakes.",
+    "From you: a yes to paying by hand at the start, and who will do it. From the broker: whether going through each agent's brokerage is right."
+  ],
+  "decide-launch-scope": [
+    "The build comes in phases. 1A: buyers and sellers. 1B: automatic offers and signatures. 1C: referrals from other agents, plus Influence Share, the reward for inviting agents. 2: homes for sale on the map. 3: mortgage lenders. The public map doesn't change until launch, so we need to know what has to be finished first.",
+    "After 1C: buyers, sellers and agents can use it, and homes for sale come later. After everything: launch waits for eXp to approve the listings feed and for the lender part to be built. After 1B: sooner, without outside agents or Influence Share.",
+    "Homes for sale depend on an approval we don't control. Waiting for it would hold up the parts that bring in referrals.",
+    "From you: a yes, or the last phase that has to be done before we go live."
+  ],
+  "decide-map-domain": [
+    "map.teamgogo.team is the public map of #teamgogo agents that is live today. Reloopia will show the same agents, with contact details hidden until a referral is signed.",
+    "Keep it: people who know the map still find it, and a \"Connect me\" button takes them to Reloopia. Redirect it: one site to look after, but the #teamgogo map as people know it is gone.",
+    "The map is already live and shared. Keeping it sends the people who use it to Reloopia.",
+    "From you: keep it, or redirect it. Nothing changes on the map until launch either way."
+  ],
+  "decide-landing-pages-beta": [
+    "Our plan lists an eXp test feature called Agent Landing Pages, which would give agents web pages from eXp. eXp's help desk had no information on it when we asked, so we can't say what it includes or whether it is still running.",
+    "Use it: we would depend on a feature we know little about. Skip it: nothing is lost, because Reloopia already has its own pages for agents.",
+    "Nothing in the plan needs it, and we can look again later.",
+    "From you: a yes to skip it for now, or tell us what you want it for."
+  ],
+  "decide-payout-history": [
+    "Agents who earn Influence Share, the reward for inviting other agents, will want to see what they earned. This is about what their private page shows.",
+    "Show it: agents see who joined through their link and what was paid, and ask us less. Hide it: less to build, and more questions for the office team.",
+    "People trust a reward they can check. Nobody sees another agent's numbers.",
+    "From you: a yes, or what should stay hidden."
+  ],
+  "decide-ferny-exp-entry": [
+    "Each referral between eXp agents has to be entered in eXp's referral system. Someone on the team would do that for Gogo, using the details from the form.",
+    "Allowed: the office team handles the paperwork. Not allowed: Gogo or another licensed agent enters every referral, which takes their time on each one.",
+    "It keeps the paperwork with the team. The broker's answer decides whether it can start.",
+    "From you: a yes to the team doing it. From the broker: whether someone may enter referrals on an agent's behalf."
+  ],
+  "decide-exp-api": [
+    "After an agent accepts a referral, its details go into eXp's referral form. We'd like Reloopia to fill that in by itself. That only works if eXp offers a way to connect, and we haven't found one.",
+    "If eXp offers one: no retyping and fewer mistakes. If not: the team clicks a button that copies the details, then pastes them into eXp's form.",
+    "Copy and paste works from day one and doesn't depend on eXp. We switch if a connection turns up.",
+    "From you: a yes to start with copy and paste. From eXp: whether their form can be filled in automatically."
+  ],
+  "decide-exp-email-parse": [
+    "eXp's system collects the four signatures on a referral. We need to know when each one is in, because the last one unlocks the contact details. If eXp emails a notice for each signature, Reloopia might be able to read it.",
+    "Automatic: progress updates by itself and details unlock right away. By hand: someone checks eXp and ticks each signature, so unlocking can lag behind.",
+    "Ticking by hand always works. Reading emails can break when eXp changes them.",
+    "From you: a yes to start by hand. From eXp: whether they send signature notices, and whether we may read them automatically."
+  ],
+  "decide-team-marketplace": [
+    "Sometimes no matched agent accepts a client. The next step is offering that client to more agents. Our plan mentions eXp Marketplace, a place to post referrals to eXp agents, but we'd like our own team to see them first. eXp's help desk couldn't confirm that a team-only post exists.",
+    "Private board in Reloopia: only our agents see the client first. Straight to eXp Marketplace: more agents see it, and the team loses its head start.",
+    "It keeps referrals with our own agents first and doesn't depend on eXp.",
+    "From you: a yes to a private team board. From eXp: whether team-only posts are possible."
+  ],
+  "decide-listhub-license": [
+    "Phase 2 would show homes for sale on the map. The listings come from a data service such as ListHub, and using them needs approval through the brokerage, which is eXp.",
+    "Approved: visitors can browse homes and ask for an agent from the same map. Not approved: the site stays agents only. Referrals work either way.",
+    "Building before approval could be wasted work. Nothing before Phase 2 needs it.",
+    "From you: a yes to hold listings work, and whether you want us to prepare the request to eXp now. From eXp: whether we can use the feed, and on what terms."
+  ]
+};
 function buildSheet(data){
   const KEY="reloopia-decisions";
   const $=id=>document.getElementById(id);
@@ -1064,8 +1288,10 @@ function buildSheet(data){
     mine.forEach(q=>{
       q.n=++number;ordered.push(q);
       const li=el("li"),name=el("b","",q.n+". "+q.question),pick=el("span","pick"),chips=el("span","chips"),row=el("div","choices");
-      name.id="q-"+q.id;pick.append(el("em","","Our pick:")," "+q.pick);li.append(name,pick);
-      if(q.why)li.append(el("small","",q.why));
+      name.id="q-"+q.id;pick.append(el("em","","Our pick:")," "+q.pick);const facts=(rows)=>{const dl=el("dl","facts");rows.forEach(([t,d])=>dl.append(el("dt","",t),el("dd","",d)));return dl;};
+      const c=CONTEXT[q.id];
+      if(c)li.append(name,facts([["What this is about",c[0]],["What changes with each choice",c[1]]]),pick,facts([["Why we picked it",c[2]],["What we need",c[3]]]));
+      else{console.warn("No background for",q.id);li.append(name,pick);if(q.why)li.append(el("small","",q.why));}
       if(q.gate)chips.append(el("span","gate","Before launch"));
       q.needs.forEach(x=>chips.append(el("span","need","Also needs "+x)));
       if(q.now)chips.append(el("span","need","Phase "+data.current_phase));
