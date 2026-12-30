@@ -533,6 +533,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
   <li data-id="hq-queue">Queue: Needs us / Waiting / Signing / Live / Closed</li>
   <li data-id="hq-referral-detail">Referral detail: contact, offer, signatures, history log</li>
   <li data-id="hq-copy-for-exp">"Copy details for eXp" button (fills Global Referral form)</li>
+  <li data-id="hq-exp-entry-auto">Automate eXp referral entry as much as eXp allows</li>
   <li data-id="hq-nudge">Nudge button (SMS/email via HighLevel)</li>
   <li data-id="hq-move-to-next">"Move to next now" (manual rollover)</li>
   <li data-id="hq-outside-recruiting">Outside-agent recruiting list with follow-up status</li>
@@ -861,7 +862,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <div id="panel-questions" role="tabpanel" aria-labelledby="tab-questions">
 <section class="track questions" data-group="decisions">
 <h2>Open questions</h2>
-<p class="lede">Each question has a working answer so the build can keep moving. Every answer stays open until Gogo confirms or changes it. Sam has two to check. Where the broker or an attorney has to weigh in, the working answer is for building only. It does not clear that item to go live.</p>
+<p class="lede">Each question has a working answer so the build can keep moving. Every answer stays open until Gogo confirms or changes it. Where the broker or an attorney has to weigh in, the working answer is for building only. It does not clear that item to go live.</p>
 <div class="keys"><span class="need">Who else has to weigh in</span><span class="gate">Must be settled before launch</span></div>
 
 <h3 class="q-group">Site and launch</h3>
@@ -875,7 +876,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
   <li data-id="decide-first-contact"><b>Who contacts the client in the first 24 hours?</b><span class="pick"><em>Working answer:</em> HQ does. The agent steps in once the referral agreement is signed.</span><small>Four signatures can take days, so the agent can't keep a 24-hour promise.</small><span class="chips"><span class="need">Needs the broker</span><span class="gate">Before launch</span></span></li>
   <li data-id="decide-unlicensed-line"><b>What can team members without a license do with a referral?</b><span class="pick"><em>Working answer:</em> Confirm contact details, enter data and chase signatures. Gogo or a licensed agent handles real estate questions and the match.</span><small>The strictest reading, so nothing has to be undone.</small><span class="chips"><span class="need">Needs the broker</span><span class="gate">Before launch</span></span></li>
   <li data-id="decide-map-domain"><b>What happens to map.teamgogo.team?</b><span class="pick"><em>Working answer:</em> Keep it, and send visitors from the map to Reloopia.</span><small>The handoff recommends this.</small><span class="chips"></span></li>
-  <li data-id="decide-roster-check" data-owner="Sam"><b>Is the current agent roster right? 3 agents and the level 8 to 10 cut to confirm.</b><span class="pick"><em>Working answer:</em> Use the roster as it is in the sheet now. Any fix there reaches the map by itself.</span><span class="chips"></span></li>
+  <li data-id="decide-roster-check" data-owner="Sam"><b>Is the current agent roster right?</b><span class="pick"><em>Answer:</em> Yes. Use the roster as it is in the sheet. Any change there reaches the map by itself.</span><span class="chips"></span></li>
 </ul>
 
 <h3 class="q-group">Form wording</h3>
@@ -891,8 +892,8 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
   <li data-id="decide-exp-agreement"><b>Where do eXp agents sign the referral agreement?</b><span class="pick"><em>Working answer:</em> In eXp's Global Referral Platform only. GHL sends the messages around it.</span><small>eXp's own guidance points there.</small><span class="chips"><span class="need">Needs the broker</span><span class="gate">Before launch</span></span></li>
   <li data-id="decide-signatures-first"><b>Do all four signatures have to be in before the client and agent talk?</b><span class="pick"><em>Working answer:</em> Yes. Contact details unlock on the last signature.</span><small>This is how the plan is written today.</small><span class="chips"><span class="need">Needs the broker</span><span class="gate">Before launch</span></span></li>
   <li data-id="decide-outside-agreement"><b>What agreement do outside agents sign?</b><span class="pick"><em>Working answer:</em> The form the broker gives us, sent for signature from GHL. Build with a placeholder until then.</span><span class="chips"><span class="need">Needs the broker</span><span class="need">Needs an attorney</span><span class="gate">Before launch</span></span></li>
-  <li data-id="decide-ferny-exp-entry"><b>Who enters referrals in eXp?</b><span class="pick"><em>Working answer:</em> Ferny, or Kristy if Ferny doesn't have access. Gogo until that is confirmed.</span><span class="chips"><span class="need">Needs the broker</span></span></li>
-  <li data-id="decide-ferny-access" data-owner="Sam"><b>Who has a personal eXp login and a signed access agreement, Ferny or Kristy?</b><span class="pick"><em>Working answer:</em> Kristy, if Ferny doesn't. Sam still has to confirm who has both.</span><small>eXp's guidance asks for both.</small><span class="chips"></span></li>
+  <li data-id="decide-ferny-exp-entry"><b>Who enters referrals in eXp?</b><span class="pick"><em>Working answer:</em> The team enters them for Gogo, once the broker confirms that is allowed.</span><span class="chips"><span class="need">Needs the broker</span></span></li>
+  <li data-id="decide-ferny-access" data-owner="Sam"><b>Does the team have the access it needs to submit referrals in eXp?</b><span class="pick"><em>Answer:</em> Yes.</span><span class="chips"></span></li>
   <li data-id="decide-exp-api"><b>Can Reloopia fill in eXp's referral form by itself?</b><span class="pick"><em>Working answer:</em> Assume no. HQ uses the "Copy details for eXp" button.</span><small>No public connection is known.</small><span class="chips"><span class="need">Needs eXp</span></span></li>
   <li data-id="decide-exp-email-parse"><b>Can we read signature status from eXp emails?</b><span class="pick"><em>Working answer:</em> Assume no. HQ marks each signature by hand.</span><small>Automatic reading can be added later.</small><span class="chips"><span class="need">Needs eXp</span></span></li>
   <li data-id="decide-team-marketplace"><b>Can we post to our team only in eXp Marketplace?</b><span class="pick"><em>Working answer:</em> Assume no. Use a private team board inside Reloopia.</span><span class="chips"><span class="need">Needs eXp</span></span></li>
