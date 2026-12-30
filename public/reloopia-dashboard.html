@@ -133,6 +133,30 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 .gate{border-color:var(--cot);color:var(--cot)}
 .questions .keys span::before{display:none}
 .questions .state{margin-left:0}
+[hidden]{display:none!important}
+.sheet .lede{margin-top:8px}
+.sheet-group{margin-top:36px;max-width:860px}
+.sheet-group h3 small{font-weight:600;margin-left:6px}
+.sheet-group>p{color:var(--mut);font-size:15px;margin:4px 0 10px}
+.sheet ol{list-style:none;margin:12px 0 0;padding:0}
+.sheet li{border:1px solid var(--line);border-left:4px solid #9aa1a9;border-radius:8px;padding:14px 16px;margin:10px 0}
+.sheet li[data-answer=approve]{border-left-color:var(--have);background:#f3f9f4}
+.sheet li[data-answer=change]{border-left-color:#e0a100;background:#fffaf0}
+.sheet li small{display:block;margin-top:2px}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.act{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:8px 16px;border:1px solid #8b8b8b;border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+.act:hover{background:var(--pan)}
+.act:focus-visible,.sheet textarea:focus-visible{outline:2px solid var(--cot);outline-offset:2px}
+.act[data-choice=approve][aria-pressed=true]{background:var(--have);border-color:var(--have);color:#fff}
+.act[data-choice=change][aria-pressed=true]{background:#7a5b00;border-color:#7a5b00;color:#fff}
+.act:disabled{opacity:.5;cursor:default}
+.act.main{background:var(--cot);border-color:var(--cot);color:#fff}
+.sheet textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #8b8b8b;border-radius:8px;background:#fff;color:var(--ink)}
+.sheet label{display:block;margin-top:12px;font-size:14px;font-weight:600}
+.sheet label textarea{margin-top:4px;font-weight:400}
+.sheet-bar{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;max-width:860px;margin-top:28px;padding:12px 16px;border:1px solid var(--line);border-radius:12px 12px 0 0;background:#fff;box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+.sheet-bar small{display:block}
+@media(max-width:560px){.tabs{gap:0}.tabs button{padding:10px 8px;font-size:14px}.sheet-bar .act{width:100%}}
 .state.open{padding:1px 8px;border-radius:99px;background:#ffe39a;color:#5e4600}
 </style>
 </head>
@@ -146,6 +170,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <nav class="tabs" role="tablist" aria-label="Dashboard">
   <button role="tab" id="tab-build" aria-controls="panel-build" aria-selected="true">Build plan</button>
   <button role="tab" id="tab-questions" aria-controls="panel-questions" aria-selected="false">Questions <span id="open-count"></span></button>
+  <button role="tab" id="tab-decisions" aria-controls="panel-decisions" aria-selected="false">Decision sheet</button>
 </nav>
     <div class="progress" id="progress" aria-live="polite"><b id="progress-now">Build progress</b> <small id="progress-date">Loading status...</small>
       <div id="phases"></div>
@@ -924,6 +949,19 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 </section>
 </div>
 
+<div id="panel-decisions" role="tabpanel" aria-labelledby="tab-decisions" hidden>
+<section class="sheet">
+<h2>Decision sheet for Gogo</h2>
+<p class="lede">Approve our pick or change it. When you are done, copy your answers and send them to the team. Nothing is sent from this page. Your answers stay in this browser, so finish on the same device you started on.</p>
+<div id="sheet-groups"><p>Loading the questions...</p></div>
+<div class="sheet-bar" id="sheet-bar" hidden>
+  <div><b id="sheet-count" role="status"></b><small id="sheet-hint"></small></div>
+  <button type="button" class="act main" id="sheet-copy">Copy my answers</button>
+</div>
+<label id="sheet-out" hidden>Your answers, ready to paste<textarea rows="10" readonly></textarea></label>
+</section>
+</div>
+
 <p class="foot">Reloopia build dashboard &middot; prepared for Gogo, Sam, Kristy, Natalia &middot; December 29, 2026. Working name — pending trademark clearance.</p>
 
 </main>
@@ -977,11 +1015,101 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
     });
     document.getElementById("open-count").textContent=document.querySelectorAll(".questions .state.open").length+" open";
     date.textContent="Updated "+data.updated;
+    buildSheet(data);
   }catch(e){
-    console.error(e);date.textContent="Status could not load. Refresh to try again.";
+    console.error(e);document.getElementById("sheet-groups").textContent="The questions could not load. Refresh to try again.";date.textContent="Status could not load. Refresh to try again.";
   }
 })();
-// Tabs. Add #questions to the address to open the Questions tab directly.
+// Decision sheet. It is built from the open items on the Questions tab, so edit questions and picks there only.
+function buildSheet(data){
+  const KEY="reloopia-decisions";
+  const $=id=>document.getElementById(id);
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){console.warn("Saved answers could not be read",e);}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(e){console.warn("Answers could not be saved",e);}};
+  const list=names=>names.length>1?names.slice(0,-1).join(", ")+" and "+names[names.length-1]:names[0];
+  const items=[...document.querySelectorAll(".questions li[data-id]")]
+    .filter(li=>li.dataset.status&&li.dataset.status!=="done"&&(li.dataset.owner||"Gogo")==="Gogo")
+    .map(li=>{
+      const pick=li.querySelector(".pick").cloneNode(true),why=li.querySelector("small");
+      pick.querySelector("em").remove();
+      return {id:li.dataset.id,question:li.querySelector("b").textContent,pick:pick.textContent.trim(),why:why?why.textContent:"",
+        needs:[...li.querySelectorAll(".need")].map(n=>n.textContent.replace(/^Needs /,"")),
+        gate:!!li.querySelector(".gate"),now:li.dataset.phase===data.current_phase};
+    });
+  // An approval counts only for the exact pick it was given to.
+  items.forEach(q=>{const a=saved[q.id];if(a&&a.choice==="approve"&&a.pick!==q.pick)a.choice="";});
+  const GROUPS=[
+    ["Launch blockers you can settle alone","Your answer closes these.",q=>q.gate&&!q.needs.length],
+    ["Launch blockers that also need the broker or an attorney","Your approval lets us build. It does not clear the item for launch. That takes the sign-off shown on each one.",q=>q.gate&&q.needs.length],
+    ["Not blocking launch: yours to decide","Your answer closes these.",q=>!q.gate&&!q.needs.length],
+    ["Not blocking launch: eXp or the broker also has to answer","Your approval lets us build on our pick while we wait for them.",q=>!q.gate&&q.needs.length]
+  ];
+  const answered=q=>{const a=saved[q.id];return !!a&&(a.choice==="approve"||(a.choice==="change"&&!!(a.note||"").trim()));};
+  const refresh=()=>{
+    const n=items.filter(answered).length,p0=items.filter(q=>q.now),empty=items.filter(q=>saved[q.id]&&saved[q.id].choice==="change"&&!answered(q)).length;
+    $("sheet-count").textContent=n+" of "+items.length+" answered";
+    $("sheet-hint").textContent=empty?empty+(empty>1?" changes still need":" change still needs")+" your answer written in.":p0.filter(answered).length+" of "+p0.length+" from Phase "+data.current_phase+", where we are now.";
+    $("sheet-copy").disabled=!n;$("sheet-copy").textContent="Copy my answers";$("sheet-out").hidden=true;
+  };
+  const root=$("sheet-groups");root.textContent="";
+  let number=0;
+  const ordered=[];
+  GROUPS.forEach(([title,intro,match])=>{
+    const mine=items.filter(match).sort((a,b)=>b.now-a.now);
+    if(!mine.length)return;
+    const box=el("div","sheet-group"),h=el("h3","",title),ol=el("ol"),paints=[];
+    h.append(" ",el("small","","("+mine.length+")"));
+    mine.forEach(q=>{
+      q.n=++number;ordered.push(q);
+      const li=el("li"),name=el("b","",q.n+". "+q.question),pick=el("span","pick"),chips=el("span","chips"),row=el("div","choices");
+      name.id="q-"+q.id;pick.append(el("em","","Our pick:")," "+q.pick);li.append(name,pick);
+      if(q.why)li.append(el("small","",q.why));
+      if(q.gate)chips.append(el("span","gate","Before launch"));
+      q.needs.forEach(x=>chips.append(el("span","need","Also needs "+x)));
+      if(q.now)chips.append(el("span","need","Phase "+data.current_phase));
+      li.append(chips);
+      const label=el("label","","Your answer"),note=el("textarea");note.rows=2;note.value=(saved[q.id]||{}).note||"";label.append(note);
+      const buttons=[["approve",q.needs.length?"Approve for building":"Approve"],["change","Change it"]].map(([choice,text])=>{
+        const b=el("button","act",text);b.type="button";b.dataset.choice=choice;b.setAttribute("aria-describedby",name.id);
+        b.addEventListener("click",()=>{
+          const a=saved[q.id]||{};a.choice=a.choice===choice?"":choice;a.pick=q.pick;saved[q.id]=a;
+          save();paint();refresh();if(a.choice==="change")note.focus();
+        });
+        row.append(b);return b;
+      });
+      note.addEventListener("input",()=>{saved[q.id].note=note.value;save();refresh();});
+      const paint=()=>{const c=(saved[q.id]||{}).choice||"";li.dataset.answer=c;buttons.forEach(b=>b.setAttribute("aria-pressed",b.dataset.choice===c));label.hidden=c!=="change";};
+      li.append(row,label);ol.append(li);paint();paints.push(paint);
+    });
+    box.append(h,el("p","",intro));
+    if(mine.length>1){
+      const all=el("button","act",mine.some(q=>q.needs.length)?"Approve all "+mine.length+" for building":"Approve all "+mine.length);all.type="button";
+      all.addEventListener("click",()=>{mine.forEach(q=>{const a=saved[q.id]||{};if(!a.choice)saved[q.id]={...a,choice:"approve",pick:q.pick};});save();paints.forEach(p=>p());refresh();});
+      box.append(all);
+    }
+    box.append(ol);root.append(box);
+  });
+  if(!items.length)root.append(el("p","","Every question is answered."));
+  $("sheet-bar").hidden=!items.length;
+  $("sheet-copy").addEventListener("click",async()=>{
+    const done=ordered.filter(answered),left=ordered.filter(q=>!answered(q));
+    const lines=["Reloopia decisions: "+done.length+" of "+ordered.length+" answered",""];
+    done.forEach(q=>{
+      const a=saved[q.id];
+      lines.push(q.n+". "+q.question,a.choice==="approve"?(q.needs.length?"APPROVED FOR BUILDING: ":"APPROVED: ")+q.pick:"CHANGE TO: "+a.note.trim());
+      if(q.needs.length)lines.push("Still needs "+list(q.needs)+(q.gate?" before launch.":"."));
+      lines.push("");
+    });
+    if(left.length)lines.push("NOT ANSWERED YET",...left.map(q=>q.n+". "+q.question));
+    const text=lines.join("\n").trim();
+    try{await navigator.clipboard.writeText(text);$("sheet-copy").textContent="Copied. Now paste it to the team";}
+    catch(e){const out=$("sheet-out"),t=out.querySelector("textarea");out.hidden=false;t.value=text;t.focus();t.select();$("sheet-hint").textContent="Copy the selected text below.";}
+  });
+  refresh();
+}
+// Tabs. Add #questions or #decisions to the address to open that tab directly.
 (function(){
   const tabs=[...document.querySelectorAll('[role="tab"]')];
   const show=(tab,focus)=>{
@@ -989,10 +1117,10 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
     tabs.forEach(t=>{const on=t===tab;t.setAttribute("aria-selected",on);t.tabIndex=on?0:-1;document.getElementById(t.getAttribute("aria-controls")).hidden=!on;});
     if(focus)tab.focus();
   };
-  const fromHash=()=>show(document.getElementById(location.hash==="#questions"?"tab-questions":"tab-build"));
+  const fromHash=()=>show(tabs.find(t=>"#"+t.id.slice(4)===location.hash)||tabs[0]);
   tabs.forEach((t,i)=>{
-    t.addEventListener("click",()=>{history.replaceState(null,"",t.id==="tab-questions"?"#questions":location.pathname+location.search);show(t);});
-    t.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){tabs[1-i].click();tabs[1-i].focus();}});
+    t.addEventListener("click",()=>{history.replaceState(null,"",t.id!=="tab-build"?"#"+t.id.slice(4):location.pathname+location.search);show(t);});
+    t.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const next=tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length];next.click();next.focus();}});
   });
   addEventListener("hashchange",fromHash);fromHash();
 })();
