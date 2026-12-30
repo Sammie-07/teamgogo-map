@@ -616,11 +616,11 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <h3>Setup</h3>
 <p class="m">The base everything else runs on.</p>
 <ul class="clean">
-  <li data-id="ghl-subaccount">Pick the GHL sub-account Reloopia leads land in (confirm with Sam)</li>
+  <li data-id="ghl-subaccount">Pick the GHL sub-account Reloopia leads land in: #teamgogo</li>
   <li data-id="ghl-texting">Texting number, with carrier registration covering Reloopia messages</li>
   <li data-id="ghl-email-domain">Sending email address and domain for Reloopia</li>
   <li data-id="ghl-fields">Custom fields: door, side, price, timeline, matched agent, referral ID</li>
-  <li data-id="ghl-tags">Tag list: one per door, stage and source</li>
+  <li data-id="ghl-tags">Tag list: one per door, stage and source, kept apart from existing #teamgogo tags</li>
   <li data-id="ghl-pipeline">Pipeline: Offered → Accepted → Signing → Introduced → Contract → Paid</li>
 </ul>
 </div>
@@ -819,7 +819,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <ol style="max-width:72ch">
   <li data-id="step-decisions"><b>Settle the legal, name and domain questions.</b> See the Questions tab. <span class="tag ask">DECIDE</span></li>
   <li data-id="step-supabase"><b>Stand up Supabase.</b> Create the tables above, enable RLS, and start the private agent data sync. <span class="tag build">BUILD</span></li>
-  <li data-id="step-ghl-setup"><b>Set up GHL.</b> Sub-account, texting registration, fields, tags, pipeline, lead intake and follow-up. Start the texting registration early, because carriers have to approve it. <span class="tag build">BUILD</span></li>
+  <li data-id="step-ghl-setup"><b>Set up GHL in the #teamgogo sub-account.</b> Texting registration, fields, tags, pipeline, lead intake and follow-up. Start the texting registration early, because carriers have to approve it. <span class="tag build">BUILD</span></li>
   <li data-id="step-door-1"><b>Ship Door 1 (buyer/seller).</b> Door picker + gated form + <code>/submit</code> + lead into GHL. <span class="tag build">BUILD</span></li>
   <li data-id="step-hq-dashboard"><b>Build HQ dashboard.</b> Queue, detail, copy-to-eXp button, matching by hand. <span class="tag build">BUILD</span></li>
   <li data-id="step-ga4-clarity"><b>Add GA4 + Clarity.</b> Public pages only, form fields masked. <span class="tag build">BUILD</span></li>
@@ -861,7 +861,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 <div id="panel-questions" role="tabpanel" aria-labelledby="tab-questions">
 <section class="track questions" data-group="decisions">
 <h2>Open questions</h2>
-<p class="lede">Each question has a working answer so the build can keep moving. Every answer stays open until Gogo confirms or changes it. Sam has three to check. Where the broker or an attorney has to weigh in, the working answer is for building only. It does not clear that item to go live.</p>
+<p class="lede">Each question has a working answer so the build can keep moving. Every answer stays open until Gogo confirms or changes it. Sam has two to check. Where the broker or an attorney has to weigh in, the working answer is for building only. It does not clear that item to go live.</p>
 <div class="keys"><span class="need">Who else has to weigh in</span><span class="gate">Must be settled before launch</span></div>
 
 <h3 class="q-group">Site and launch</h3>
@@ -891,13 +891,13 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
   <li data-id="decide-exp-agreement"><b>Where do eXp agents sign the referral agreement?</b><span class="pick"><em>Working answer:</em> In eXp's Global Referral Platform only. GHL sends the messages around it.</span><small>eXp's own guidance points there.</small><span class="chips"><span class="need">Needs the broker</span><span class="gate">Before launch</span></span></li>
   <li data-id="decide-signatures-first"><b>Do all four signatures have to be in before the client and agent talk?</b><span class="pick"><em>Working answer:</em> Yes. Contact details unlock on the last signature.</span><small>This is how the plan is written today.</small><span class="chips"><span class="need">Needs the broker</span><span class="gate">Before launch</span></span></li>
   <li data-id="decide-outside-agreement"><b>What agreement do outside agents sign?</b><span class="pick"><em>Working answer:</em> The form the broker gives us, sent for signature from GHL. Build with a placeholder until then.</span><span class="chips"><span class="need">Needs the broker</span><span class="need">Needs an attorney</span><span class="gate">Before launch</span></span></li>
-  <li data-id="decide-ferny-exp-entry"><b>Who enters referrals in eXp?</b><span class="pick"><em>Working answer:</em> Gogo, until team access is confirmed.</span><span class="chips"><span class="need">Needs the broker</span></span></li>
-  <li data-id="decide-ferny-access" data-owner="Sam"><b>Does Ferny have a personal eXp login and a signed access agreement?</b><span class="pick"><em>Working answer:</em> Assume no until Sam confirms it.</span><small>eXp's guidance asks for both.</small><span class="chips"></span></li>
+  <li data-id="decide-ferny-exp-entry"><b>Who enters referrals in eXp?</b><span class="pick"><em>Working answer:</em> Ferny, or Kristy if Ferny doesn't have access. Gogo until that is confirmed.</span><span class="chips"><span class="need">Needs the broker</span></span></li>
+  <li data-id="decide-ferny-access" data-owner="Sam"><b>Who has a personal eXp login and a signed access agreement, Ferny or Kristy?</b><span class="pick"><em>Working answer:</em> Kristy, if Ferny doesn't. Sam still has to confirm who has both.</span><small>eXp's guidance asks for both.</small><span class="chips"></span></li>
   <li data-id="decide-exp-api"><b>Can Reloopia fill in eXp's referral form by itself?</b><span class="pick"><em>Working answer:</em> Assume no. HQ uses the "Copy details for eXp" button.</span><small>No public connection is known.</small><span class="chips"><span class="need">Needs eXp</span></span></li>
   <li data-id="decide-exp-email-parse"><b>Can we read signature status from eXp emails?</b><span class="pick"><em>Working answer:</em> Assume no. HQ marks each signature by hand.</span><small>Automatic reading can be added later.</small><span class="chips"><span class="need">Needs eXp</span></span></li>
   <li data-id="decide-team-marketplace"><b>Can we post to our team only in eXp Marketplace?</b><span class="pick"><em>Working answer:</em> Assume no. Use a private team board inside Reloopia.</span><span class="chips"><span class="need">Needs eXp</span></span></li>
   <li data-id="decide-landing-pages-beta"><b>Do we use eXp's Agent Landing Pages beta?</b><span class="pick"><em>Working answer:</em> Not now. Nothing in the plan depends on it.</span><span class="chips"></span></li>
-  <li data-id="decide-ghl-subaccount" data-owner="Sam"><b>Which GHL sub-account do Reloopia leads land in?</b><span class="pick"><em>Working answer:</em> A separate one for Reloopia, so its contacts, tags and texts don't mix with #teamgogo.</span><span class="chips"></span></li>
+  <li data-id="decide-ghl-subaccount" data-owner="Sam"><b>Which GHL sub-account do Reloopia leads land in?</b><span class="pick"><em>Answer:</em> The #teamgogo sub-account.</span><span class="chips"></span></li>
   <li data-id="decide-listhub-license"><b>Will eXp approve the listings feed?</b><span class="pick"><em>Working answer:</em> Hold all listings work until eXp says yes.</span><span class="chips"><span class="need">Needs eXp</span></span></li>
 </ul>
 
